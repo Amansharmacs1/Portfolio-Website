@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import type * as THREE from 'three';
 import { BuildingPreview } from './components/ui/BuildingPreview';
 import { BuildingTooltip } from './components/ui/BuildingTooltip';
@@ -8,9 +8,15 @@ import { LandingOverlay } from './components/ui/LandingOverlay';
 import { LoadingScreen } from './components/ui/LoadingScreen';
 import { MiniMap } from './components/ui/MiniMap';
 import { District } from './components/world/District';
+import { BUILDINGS, type BuildingConfig } from './data/buildings';
+import { BuildingContentModal } from './features/buildings/BuildingContentModal';
 import { useBuildingInteraction } from './hooks/useBuildingInteraction';
 import { createInitialCameraState, useCameraControls } from './hooks/useCamera';
 import { createInitialPlayerState, usePlayerMovement } from './hooks/usePlayerMovement';
+
+const QuickViewModal = lazy(() =>
+  import('./components/portfolio/QuickViewModal').then((m) => ({ default: m.QuickViewModal }))
+);
 
 function detectMobileViewport(): boolean {
   if (typeof window === 'undefined') return false;
@@ -23,6 +29,8 @@ export function App() {
   const [loadProgress, setLoadProgress] = useState(18);
   const [hasEntered, setHasEntered] = useState(false);
   const [isOverview, setIsOverview] = useState(false);
+  const [activeInteriorBuilding, setActiveInteriorBuilding] = useState<BuildingConfig | null>(null);
+  const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
 
   const playerStateRef = useRef(createInitialPlayerState());
   const cameraStateRef = useRef(createInitialCameraState(detectMobileViewport()));
@@ -57,13 +65,15 @@ export function App() {
     window.setTimeout(() => setIsLoading(false), 260);
   }, []);
 
+  const isOverlayModalOpen = Boolean(activeInteriorBuilding) || isQuickViewOpen;
+
   // Interaction & Navigation orchestration
   const clearSelectionRef = useRef<() => void>(() => {});
 
   const { moveToPoint, navigateToBuilding, stepMovement } = usePlayerMovement(
     playerStateRef,
     cameraStateRef,
-    hasEntered,
+    hasEntered && !isOverlayModalOpen,
     () => {
       clearSelectionRef.current();
       setIsOverview(false);
@@ -83,28 +93,31 @@ export function App() {
 
   clearSelectionRef.current = clearSelection;
 
-  const { wasDragGestureRef } = useCameraControls(cameraStateRef, hasEntered);
+  const { wasDragGestureRef } = useCameraControls(
+    cameraStateRef,
+    hasEntered && !isOverlayModalOpen
+  );
 
   // Escape key returns from building inspection or overview to plaza follow view
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isOverlayModalOpen) {
         clearSelection();
         setIsOverview(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [clearSelection]);
+  }, [clearSelection, isOverlayModalOpen]);
 
   const handleGroundClick = useCallback(
     (x: number, z: number) => {
-      if (!hasEntered) return;
+      if (!hasEntered || isOverlayModalOpen) return;
       clearSelection();
       setIsOverview(false);
       moveToPoint(x, z);
     },
-    [clearSelection, hasEntered, moveToPoint]
+    [clearSelection, hasEntered, isOverlayModalOpen, moveToPoint]
   );
 
   const handleSelectBuilding = useCallback(
@@ -114,6 +127,13 @@ export function App() {
     },
     [handleBuildingSelect]
   );
+
+  const handleOpenSocialPlaza = useCallback(() => {
+    setIsOverview(false);
+    handleBuildingSelect('social-plaza');
+    const sp = BUILDINGS.find((b) => b.id === 'social-plaza');
+    if (sp) setActiveInteriorBuilding(sp);
+  }, [handleBuildingSelect]);
 
   const handleZoomDelta = useCallback((delta: number) => {
     const next = cameraStateRef.current.distance + delta;
@@ -157,6 +177,7 @@ export function App() {
       <LandingOverlay
         visible={!isLoading && !hasEntered}
         onEnter={() => setHasEntered(true)}
+        onOpenQuickView={() => setIsQuickViewOpen(true)}
       />
 
       {hasEntered && (
@@ -165,6 +186,8 @@ export function App() {
             selectedBuildingId={selectedId}
             isOverview={isOverview}
             onToggleOverview={handleToggleOverview}
+            onOpenQuickView={() => setIsQuickViewOpen(true)}
+            onOpenSocialPlaza={handleOpenSocialPlaza}
             onSelectDestination={handleSelectBuilding}
             onResetView={handleResetView}
           />
@@ -172,10 +195,14 @@ export function App() {
           <BuildingTooltip
             building={hoveredBuilding}
             position={pointerPos}
-            hidden={isMobile || Boolean(selectedBuilding)}
+            hidden={isMobile || Boolean(selectedBuilding) || isOverlayModalOpen}
           />
 
-          <BuildingPreview building={selectedBuilding} onClose={clearSelection} />
+          <BuildingPreview
+            building={activeInteriorBuilding ? null : selectedBuilding}
+            onEnterBuilding={(b) => setActiveInteriorBuilding(b)}
+            onClose={clearSelection}
+          />
 
           <MiniMap
             playerStateRef={playerStateRef}
@@ -189,6 +216,18 @@ export function App() {
             playerStateRef={playerStateRef}
             onZoomDelta={handleZoomDelta}
           />
+
+          <BuildingContentModal
+            building={activeInteriorBuilding}
+            onClose={() => setActiveInteriorBuilding(null)}
+          />
+
+          <Suspense fallback={null}>
+            <QuickViewModal
+              isOpen={isQuickViewOpen}
+              onClose={() => setIsQuickViewOpen(false)}
+            />
+          </Suspense>
         </>
       )}
     </main>

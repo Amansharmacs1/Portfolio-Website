@@ -1,13 +1,28 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, MapPin } from 'lucide-react';
-import type { BuildingConfig } from '../../data/buildings';
+import { ArrowLeft, ArrowRight, DoorOpen } from 'lucide-react';
+import type { BuildingConfig, BuildingId } from '../../data/buildings';
 
 interface BuildingPreviewProps {
   building: BuildingConfig | null;
+  onEnterBuilding: (building: BuildingConfig) => void;
   onClose: () => void;
 }
 
-export function BuildingPreview({ building, onClose }: BuildingPreviewProps) {
+const ENTER_LABELS: Record<BuildingId, string> = {
+  'project-showroom': 'Explore Projects',
+  'tech-store': 'Browse Tech Stands',
+  'hall-of-fame': 'View Awards & Certs',
+  'open-source-hub': 'Explore Repos & npm',
+  'research-library': 'Read Research',
+  'campus-corner': 'View Profile & Timeline',
+  'social-plaza': 'Open Social & Contact',
+};
+
+export function BuildingPreview({
+  building,
+  onEnterBuilding,
+  onClose,
+}: BuildingPreviewProps) {
   return (
     <AnimatePresence mode="wait">
       {building && (
@@ -32,7 +47,7 @@ export function BuildingPreview({ building, onClose }: BuildingPreviewProps) {
                     style={{ backgroundColor: building.accentColor }}
                   />
                   <span className="font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#64748b]">
-                    {building.category} · Phase 1 Preview
+                    {building.category}
                   </span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0f172a] mt-1">
@@ -46,7 +61,7 @@ export function BuildingPreview({ building, onClose }: BuildingPreviewProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#172030] hover:bg-[#0f172a] active:scale-95 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+                className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200/80 hover:bg-slate-200 active:scale-95 text-[#172030] text-xs font-semibold transition cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Return
@@ -57,12 +72,20 @@ export function BuildingPreview({ building, onClose }: BuildingPreviewProps) {
               {building.description}
             </p>
 
-            <div className="mt-3 pt-2.5 border-t border-slate-200/80 flex items-center justify-between text-[11px] text-[#64748b]">
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-[#0d9488]" />
-                Interactive interior arrives in Phase 2
+            <div className="mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => onEnterBuilding(building)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#172030] hover:bg-[#0f172a] active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+              >
+                <DoorOpen className="w-3.5 h-3.5 text-teal-300" />
+                <span>{ENTER_LABELS[building.id]}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+
+              <span className="font-mono-label text-[11px] text-[#64748b] hidden sm:inline">
+                ESC to exit
               </span>
-              <span className="font-mono-label hidden sm:inline">ESC or WASD to exit</span>
             </div>
           </div>
         </motion.div>
