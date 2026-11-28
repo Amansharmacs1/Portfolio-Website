@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
-import type { BuildingConfig } from '../../data/buildings';
 import { PortfolioModal } from '../../components/portfolio/PortfolioModal';
+import type { BuildingConfig } from '../../data/buildings';
+import type { InteractiveTarget } from '../interactions/InteractionRegistry';
 
 const TechStoreContent = lazy(() =>
   import('./TechStoreContent').then((m) => ({ default: m.TechStoreContent }))
@@ -26,15 +27,27 @@ const SocialPlazaContent = lazy(() =>
 
 interface BuildingContentModalProps {
   building: BuildingConfig | null;
+  focusedTarget?: InteractiveTarget | null;
   onClose: () => void;
 }
 
-export function BuildingContentModal({ building, onClose }: BuildingContentModalProps) {
+export function BuildingContentModal({
+  building,
+  focusedTarget = null,
+  onClose,
+}: BuildingContentModalProps) {
+  const hallTab =
+    focusedTarget?.kind === 'certificate-wall'
+      ? 'certifications'
+      : focusedTarget?.kind === 'leadership-board'
+        ? 'leadership'
+        : 'achievements';
+
   return (
     <PortfolioModal
       isOpen={Boolean(building)}
       title={building?.name ?? ''}
-      subtitle={building?.subtitle ?? ''}
+      subtitle={focusedTarget?.subtitle ?? building?.subtitle ?? ''}
       category={building?.category ?? ''}
       accentColor={building?.accentColor ?? '#0d9488'}
       onClose={onClose}
@@ -43,13 +56,33 @@ export function BuildingContentModal({ building, onClose }: BuildingContentModal
         <Suspense
           fallback={
             <div className="py-12 text-center text-sm text-[#64748b]">
-              Loading interior exhibition...
+              Loading exhibition experience...
             </div>
           }
         >
-          {building.id === 'tech-store' && <TechStoreContent />}
-          {building.id === 'project-showroom' && <ProjectShowroomContent />}
-          {building.id === 'hall-of-fame' && <HallOfFameContent />}
+          {building.id === 'tech-store' && (
+            <TechStoreContent
+              key={focusedTarget?.payloadId ?? 'all'}
+              initialCategoryId={focusedTarget?.payloadId ?? null}
+            />
+          )}
+          {building.id === 'project-showroom' && (
+            <ProjectShowroomContent
+              key={focusedTarget?.payloadId ?? 'floor'}
+              initialProjectId={focusedTarget?.payloadId ?? null}
+            />
+          )}
+          {building.id === 'hall-of-fame' && (
+            <HallOfFameContent
+              key={`${hallTab}-${focusedTarget?.payloadId ?? 'default'}`}
+              initialTab={hallTab}
+              initialAchievementId={
+                focusedTarget?.kind === 'achievement-plaque'
+                  ? focusedTarget.payloadId ?? null
+                  : null
+              }
+            />
+          )}
           {building.id === 'open-source-hub' && <OpenSourceHubContent />}
           {building.id === 'research-library' && <ResearchLibraryContent />}
           {building.id === 'campus-corner' && <CampusCornerContent />}

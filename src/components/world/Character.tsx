@@ -2,8 +2,14 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
+import type { CharacterActionState } from '../../types/district';
+
 interface CharacterProps {
-  isMovingRef: React.MutableRefObject<{ isMoving: boolean; speed: number }>;
+  isMovingRef: React.MutableRefObject<{
+    isMoving: boolean;
+    speed: number;
+    actionState: CharacterActionState;
+  }>;
 }
 
 /**
@@ -21,6 +27,7 @@ export function Character({ isMovingRef }: CharacterProps) {
 
   const phaseRef = useRef(0);
   const blendRef = useRef(0);
+  const actionBlendRef = useRef(0);
 
   const materials = useMemo(
     () => ({
@@ -49,11 +56,19 @@ export function Character({ isMovingRef }: CharacterProps) {
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     const moving = isMovingRef.current.isMoving;
+    const action = isMovingRef.current.actionState;
+    const isInteracting = action === 'interacting' || action === 'entering';
 
     blendRef.current = THREE.MathUtils.lerp(blendRef.current, moving ? 1 : 0, Math.min(1, dt * 10));
+    actionBlendRef.current = THREE.MathUtils.lerp(
+      actionBlendRef.current,
+      isInteracting ? 1 : 0,
+      Math.min(1, dt * 12)
+    );
     phaseRef.current += dt * (moving ? 9.5 : 2.1);
 
     const w = blendRef.current;
+    const a = actionBlendRef.current;
     const t = phaseRef.current;
 
     const swing = Math.sin(t) * 0.68 * w;
@@ -66,7 +81,8 @@ export function Character({ isMovingRef }: CharacterProps) {
 
     if (leftArmRef.current && rightArmRef.current) {
       leftArmRef.current.rotation.x = -swing * 0.78 + idleSway;
-      rightArmRef.current.rotation.x = swing * 0.78 - idleSway;
+      rightArmRef.current.rotation.x =
+        (swing * 0.78 - idleSway) * (1 - a) + (-0.95 + Math.sin(t * 4) * 0.08) * a;
       leftArmRef.current.rotation.z = 0.08;
       rightArmRef.current.rotation.z = -0.08;
     }
@@ -74,12 +90,12 @@ export function Character({ isMovingRef }: CharacterProps) {
     if (bodyRef.current) {
       const bob = Math.abs(Math.sin(t)) * 0.075 * w + Math.sin(t * 1.4) * 0.014 * (1 - w);
       bodyRef.current.position.y = bob;
-      bodyRef.current.rotation.x = 0.06 * w;
+      bodyRef.current.rotation.x = 0.06 * w + 0.04 * a;
     }
 
     if (headRef.current) {
-      headRef.current.rotation.y = Math.sin(t * 0.5) * 0.07 * (1 - w);
-      headRef.current.rotation.x = -0.03 * w + Math.sin(t * 0.8) * 0.02 * (1 - w);
+      headRef.current.rotation.y = Math.sin(t * 0.5) * 0.07 * (1 - w) * (1 - a);
+      headRef.current.rotation.x = -0.03 * w + Math.sin(t * 0.8) * 0.02 * (1 - w) + 0.12 * a;
     }
   });
 

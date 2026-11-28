@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { BUILDINGS, PLAYER_SPAWN, type BuildingId } from '../data/buildings';
+import { resolveInteriorCollisions } from '../features/interiors/interiorLayouts';
 import type { PlayerRuntimeState } from '../types/district';
 import { resolveWorldCollisions } from '../utils/collision';
 import { computeNavigationPath } from '../utils/navigation';
 
 const WALK_SPEED = 8.4;
+const INTERIOR_WALK_SPEED = 6.8;
 const TURN_SPEED = 11.0;
 
 export function createInitialPlayerState(): PlayerRuntimeState {
@@ -14,6 +16,8 @@ export function createInitialPlayerState(): PlayerRuntimeState {
     rotationY: PLAYER_SPAWN.rotationY,
     isMoving: false,
     speed: 0,
+    actionState: 'idle',
+    actionUntil: 0,
     waypoints: [],
     targetMarker: null,
     joystickX: 0,
@@ -25,6 +29,7 @@ export function usePlayerMovement(
   playerRef: React.MutableRefObject<PlayerRuntimeState>,
   cameraYawRef: React.MutableRefObject<{ yaw: number }>,
   enabled: boolean,
+  activeInteriorId: BuildingId | null,
   onManualMove?: () => void
 ) {
   const keysRef = useRef<Record<string, boolean>>({});
@@ -64,10 +69,39 @@ export function usePlayerMovement(
     };
   }, []);
 
+  const teleportPlayer = useCallback(
+    (x: number, z: number, rotationY: number) => {
+      const p = playerRef.current;
+      p.x = x;
+      p.z = z;
+      p.rotationY = rotationY;
+      p.isMoving = false;
+      p.speed = 0;
+      p.waypoints = [];
+      p.targetMarker = null;
+    },
+    [playerRef]
+  );
+
+  const triggerCharacterAction = useCallback(
+    (action: 'interacting' | 'entering', durationMs = 550) => {
+      const p = playerRef.current;
+      p.actionState = action;
+      p.actionUntil = performance.now() + durationMs;
+    },
+    [playerRef]
+  );
+
   const moveToPoint = useCallback(
     (goalX: number, goalZ: number) => {
       if (!enabled) return;
       const p = playerRef.current;
+      if (activeInteriorId) {
+        const [safeX, safeZ] = resolveInteriorCollisions(goalX, goalZ, activeInteriorId, 0.65);
+        p.waypoints = [{ x: safeX, z: safeZ }];
+        p.targetMarker = { x: safeX, z: safeZ, createdAt: performance.now() };
+        return;
+      }
       const path = computeNavigationPath(p.x, p.z, goalX, goalZ);
       p.waypoints = path;
       const finalWp = path[path.length - 1];
@@ -79,7 +113,7 @@ export function usePlayerMovement(
         };
       }
     },
-    [enabled, playerRef]
+    [activeInteriorId, enabled, playerRef]
   );
 
   const navigateToBuilding = useCallback(
@@ -106,6 +140,9 @@ export function usePlayerMovement(
       if (!enabled) {
         p.isMoving = false;
         p.speed = 0;
+        if (performance.now() >= p.actionUntil) {
+          p.actionState = 'idle';
+        }
         return;
       }
 
@@ -124,7 +161,6 @@ export function usePlayerMovement(
       let moveZ = 0;
 
       if (hasManualInput) {
-        // Cancel click-to-move and exit building camera preview if user drives manually
         if (p.waypoints.length > 0) {
           p.waypoints = [];
           p.targetMarker = null;
@@ -135,7 +171,6 @@ export function usePlayerMovement(
         const nx = rawX / Math.max(1, len);
         const nz = rawZ / Math.max(1, len);
 
-        // Align movement with current camera yaw
         const yaw = cameraYawRef.current.yaw;
         const cos = Math.cos(yaw);
         const sin = Math.sin(yaw);
@@ -159,23 +194,26 @@ export function usePlayerMovement(
       }
 
       const moveMag = Math.hypot(moveX, moveZ);
+      const currentSpeed = activeInteriorId ? INTERIOR_WALK_SPEED : WALK_SPEED;
+
       if (moveMag > 0.01) {
-        const stepDist = WALK_SPEED * Math.min(1, moveMag) * dt;
+        const stepDist = currentSpeed * Math.min(1, moveMag) * dt;
         const nextX = p.x + (moveX / moveMag) * stepDist;
         const nextZ = p.z + (moveZ / moveMag) * stepDist;
 
-        const [resolvedX, resolvedZ] = resolveWorldCollisions(nextX, nextZ);
+        const [resolvedX, resolvedZ] = activeInteriorId
+          ? resolveInteriorCollisions(nextX, nextZ, activeInteriorId)
+          : resolveWorldCollisions(nextX, nextZ);
+
         const actualMove = Math.hypot(resolvedX - p.x, resolvedZ - p.z);
         p.x = resolvedX;
         p.z = resolvedZ;
 
-        // If blocked against a wall during click-to-move, stop cleanly instead of jittering
         if (!hasManualInput && p.waypoints.length > 0 && actualMove < stepDist * 0.12) {
           p.waypoints = [];
           p.targetMarker = null;
         }
 
-        // Smooth shortest-angle yaw turn toward desired direction
         const targetYaw = Math.atan2(moveX, moveZ);
         let diff = targetYaw - p.rotationY;
         while (diff > Math.PI) diff -= Math.PI * 2;
@@ -184,17 +222,21 @@ export function usePlayerMovement(
 
         p.isMoving = actualMove > 0.002;
         p.speed = actualMove / Math.max(dt, 0.001);
+        p.actionState = p.isMoving ? 'walking' : 'idle';
       } else {
         p.isMoving = false;
         p.speed = 0;
+        p.actionState = performance.now() < p.actionUntil ? p.actionState : 'idle';
       }
     },
-    [cameraYawRef, enabled, playerRef]
+    [activeInteriorId, cameraYawRef, enabled, playerRef]
   );
 
   return {
     moveToPoint,
     navigateToBuilding,
+    teleportPlayer,
+    triggerCharacterAction,
     stepMovement,
   };
 }

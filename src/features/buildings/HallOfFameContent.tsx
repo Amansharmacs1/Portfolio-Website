@@ -8,9 +8,19 @@ import { JOURNEY_TIMELINE } from '../../data/experience';
 
 type HallTab = 'achievements' | 'certifications' | 'leadership';
 
-export function HallOfFameContent() {
-  const [tab, setTab] = useState<HallTab>('achievements');
-  const [selectedItem, setSelectedItem] = useState<AchievementItem>(ACHIEVEMENTS[0]);
+interface HallOfFameContentProps {
+  initialTab?: HallTab;
+  initialAchievementId?: string | null;
+}
+
+export function HallOfFameContent({
+  initialTab = 'achievements',
+  initialAchievementId = null,
+}: HallOfFameContentProps) {
+  const [tab, setTab] = useState<HallTab>(initialTab);
+  const [selectedItem, setSelectedItem] = useState<AchievementItem>(
+    () => ACHIEVEMENTS.find((a) => a.id === initialAchievementId) ?? ACHIEVEMENTS[0]
+  );
 
   return (
     <div className="space-y-5">

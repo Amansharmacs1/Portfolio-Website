@@ -3,6 +3,8 @@ import type * as THREE from 'three';
 import type { BuildingId } from '../data/buildings';
 import type { Waypoint } from '../utils/navigation';
 
+export type CharacterActionState = 'idle' | 'walking' | 'interacting' | 'entering';
+
 export interface TargetMarker {
   x: number;
   z: number;
@@ -15,6 +17,8 @@ export interface PlayerRuntimeState {
   rotationY: number;
   isMoving: boolean;
   speed: number;
+  actionState: CharacterActionState;
+  actionUntil: number;
   waypoints: Waypoint[];
   targetMarker: TargetMarker | null;
   joystickX: number;

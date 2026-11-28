@@ -3,11 +3,19 @@ import type { PlayerRuntimeState } from '../../types/district';
 
 interface ControlsGuideProps {
   isMobile: boolean;
+  isInterior: boolean;
   playerStateRef: React.MutableRefObject<PlayerRuntimeState>;
   onZoomDelta: (delta: number) => void;
+  onExitInterior?: () => void;
 }
 
-export function ControlsGuide({ isMobile, playerStateRef, onZoomDelta }: ControlsGuideProps) {
+export function ControlsGuide({
+  isMobile,
+  isInterior,
+  playerStateRef,
+  onZoomDelta,
+  onExitInterior,
+}: ControlsGuideProps) {
   const padRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const activePointerRef = useRef<number | null>(null);
@@ -74,7 +82,7 @@ export function ControlsGuide({ isMobile, playerStateRef, onZoomDelta }: Control
           />
         </div>
 
-        {/* Mobile Zoom Controls */}
+        {/* Mobile Zoom & Interior Exit Controls */}
         <div className="fixed bottom-5 left-32 z-20 flex flex-col gap-1.5">
           <button
             type="button"
@@ -93,14 +101,28 @@ export function ControlsGuide({ isMobile, playerStateRef, onZoomDelta }: Control
             -
           </button>
         </div>
+
+        {isInterior && onExitInterior && (
+          <button
+            type="button"
+            onClick={onExitInterior}
+            className="fixed bottom-5 right-4 z-20 px-4 py-2.5 rounded-xl bg-[#172030] text-white text-xs font-semibold shadow-lg active:scale-95"
+          >
+            Exit Building
+          </button>
+        )}
       </>
     );
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-20 pointer-events-none hidden sm:flex items-center gap-3 px-4 py-2 rounded-xl bg-[#f8fafc]/82 backdrop-blur-md border border-white/70 shadow-sm text-[11px] text-[#334155]">
+    <div className="fixed bottom-4 left-4 z-20 pointer-events-none hidden sm:flex items-center gap-3 px-4 py-2 rounded-xl bg-[#f8fafc]/85 backdrop-blur-md border border-white/75 shadow-sm text-[11px] text-[#334155]">
       <span className="font-mono-label">
         <strong className="text-[#0f172a]">MOVE</strong> — WASD / ARROWS
+      </span>
+      <span className="text-slate-300">·</span>
+      <span className="font-mono-label">
+        <strong className="text-[#0f172a]">INTERACT</strong> — E
       </span>
       <span className="text-slate-300">·</span>
       <span className="font-mono-label">
@@ -110,10 +132,14 @@ export function ControlsGuide({ isMobile, playerStateRef, onZoomDelta }: Control
       <span className="font-mono-label">
         <strong className="text-[#0f172a]">ZOOM</strong> — SCROLL
       </span>
-      <span className="text-slate-300">·</span>
-      <span className="font-mono-label">
-        <strong className="text-[#0f172a]">SELECT</strong> — CLICK
-      </span>
+      {isInterior && (
+        <>
+          <span className="text-slate-300">·</span>
+          <span className="font-mono-label">
+            <strong className="text-[#0f172a]">EXIT</strong> — ESC
+          </span>
+        </>
+      )}
     </div>
   );
 }

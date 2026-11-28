@@ -3,8 +3,12 @@ import { Cpu } from 'lucide-react';
 import { SkillCategoryCard } from '../../components/portfolio/SkillCategory';
 import { SKILL_CATEGORIES } from '../../data/skills';
 
-export function TechStoreContent() {
-  const [selectedId, setSelectedId] = useState<string>('all');
+interface TechStoreContentProps {
+  initialCategoryId?: string | null;
+}
+
+export function TechStoreContent({ initialCategoryId = null }: TechStoreContentProps) {
+  const [selectedId, setSelectedId] = useState<string>(initialCategoryId ?? 'all');
 
   const activeCategory =
     selectedId === 'all'

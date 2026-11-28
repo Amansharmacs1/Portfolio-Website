@@ -1,26 +1,18 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, DoorOpen } from 'lucide-react';
-import type { BuildingConfig, BuildingId } from '../../data/buildings';
+import { ArrowLeft, BookOpen, DoorOpen } from 'lucide-react';
+import type { BuildingConfig } from '../../data/buildings';
 
 interface BuildingPreviewProps {
   building: BuildingConfig | null;
-  onEnterBuilding: (building: BuildingConfig) => void;
+  onEnterInterior: (building: BuildingConfig) => void;
+  onOpenSummary: (building: BuildingConfig) => void;
   onClose: () => void;
 }
 
-const ENTER_LABELS: Record<BuildingId, string> = {
-  'project-showroom': 'Explore Projects',
-  'tech-store': 'Browse Tech Stands',
-  'hall-of-fame': 'View Awards & Certs',
-  'open-source-hub': 'Explore Repos & npm',
-  'research-library': 'Read Research',
-  'campus-corner': 'View Profile & Timeline',
-  'social-plaza': 'Open Social & Contact',
-};
-
 export function BuildingPreview({
   building,
-  onEnterBuilding,
+  onEnterInterior,
+  onOpenSummary,
   onClose,
 }: BuildingPreviewProps) {
   return (
@@ -72,19 +64,29 @@ export function BuildingPreview({
               {building.description}
             </p>
 
-            <div className="mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => onEnterBuilding(building)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#172030] hover:bg-[#0f172a] active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
-              >
-                <DoorOpen className="w-3.5 h-3.5 text-teal-300" />
-                <span>{ENTER_LABELS[building.id]}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+            <div className="mt-4 pt-3 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onEnterInterior(building)}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#172030] hover:bg-[#0f172a] active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+                >
+                  <DoorOpen className="w-3.5 h-3.5 text-teal-300" />
+                  <span>Enter {building.name}</span>
+                </button>
 
-              <span className="font-mono-label text-[11px] text-[#64748b] hidden sm:inline">
-                ESC to exit
+                <button
+                  type="button"
+                  onClick={() => onOpenSummary(building)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[#172030] text-xs font-semibold transition cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-[#0d9488]" />
+                  <span>Quick Summary</span>
+                </button>
+              </div>
+
+              <span className="font-mono-label text-[10px] text-[#64748b] hidden sm:inline">
+                E to enter · ESC
               </span>
             </div>
           </div>
