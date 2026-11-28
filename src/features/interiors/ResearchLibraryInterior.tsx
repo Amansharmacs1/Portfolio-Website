@@ -1,6 +1,11 @@
-import { ArchitecturalSign } from '../../components/buildings/ArchitecturalSign';
 import { InteractiveObject } from '../interactions/InteractiveObject';
 import type { InteractiveTarget } from '../interactions/InteractionRegistry';
+import {
+  ExhibitionDeskStation,
+  ExhibitionKiosk,
+  IndoorPlant,
+  WallScreenPanel,
+} from './ExhibitionPanels';
 import { InteriorRoomShell } from './InteriorRoomShell';
 import { getInteriorInteractiveTargets } from './interiorLayouts';
 
@@ -16,6 +21,7 @@ interface InteriorProps {
 export function ResearchLibraryInterior({
   nearestTargetId,
   wasDragRef,
+  isMobile,
   onFloorClick,
   onInteractTarget,
   onExit,
@@ -29,58 +35,92 @@ export function ResearchLibraryInterior({
     <InteriorRoomShell
       buildingId="research-library"
       roomTitle="RESEARCH LIBRARY"
-      roomSubtitle="EDULIFE APPLIED AI & VOICE RESEARCH"
+      roomSubtitle="EDULIFE PUBLICATION · CHITKARA TMG (2025)"
       nearestTargetId={nearestTargetId}
       wasDragRef={wasDragRef}
       onFloorClick={onFloorClick}
       onExit={onExit}
     >
-      {/* Warm wood reading rug */}
-      <mesh position={[0, 0.015, -0.4]} receiveShadow>
-        <boxGeometry args={[12.4, 0.02, 7.6]} />
-        <meshStandardMaterial color="#fed7aa" roughness={0.82} />
+      {/* Warm woven reading rug */}
+      <mesh position={[0, 0.015, -0.6]} receiveShadow>
+        <boxGeometry args={[12.8, 0.02, 8.8]} />
+        <meshStandardMaterial color="#f5dfc6" roughness={0.85} />
       </mesh>
 
-      {/* Perimeter Bookshelf Units along Left & Right walls */}
-      {[-8.5, 8.5].map((bx, side) =>
-        [-3.2, 0.2].map((bz, idx) => (
-          <mesh key={`${side}-${idx}`} position={[bx, 1.5, bz]} castShadow receiveShadow>
-            <boxGeometry args={[0.7, 3.0, 2.4]} />
+      {/* North Wall Real Publication & EduLife Interface Frames */}
+      <WallScreenPanel
+        title="EduLife Research Paper"
+        subtitle="Chitkara University TMG (2025)"
+        imagePath="/portfolio/publication.png"
+        accentColor="#ea580c"
+        position={[-3.2, 2.65, -7.88]}
+        width={2.1}
+        height={2.45}
+      />
+      <WallScreenPanel
+        title="EduLife Voice Assistant"
+        subtitle="Python Speech Recognition, NLP & Spline 3D"
+        imagePath="/portfolio/edulife.png"
+        accentColor="#d97706"
+        position={[2.4, 2.65, -7.88]}
+        width={3.8}
+        height={2.15}
+      />
+
+      {/* Tall Library Bookshelves Along Side Wall Center Piers */}
+      {[-8.8, 8.8].map((bx, side) => (
+        <group key={side} position={[bx, 0, 0]}>
+          <mesh position={[0, 1.5, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.75, 3.0, 2.8]} />
             <meshStandardMaterial color="#78350f" roughness={0.8} />
           </mesh>
-        ))
-      )}
+          {[0.7, 1.4, 2.1].map((sy, j) => (
+            <mesh key={j} position={[side === 0 ? 0.32 : -0.32, sy, 0]}>
+              <boxGeometry args={[0.14, 0.34, 2.4]} />
+              <meshStandardMaterial
+                color={j === 0 ? '#b45309' : j === 1 ? '#0f766e' : '#334155'}
+                roughness={0.7}
+              />
+            </mesh>
+          ))}
+        </group>
+      ))}
 
-      {/* Primary EDULIFE Exhibition Wall */}
+      {/* Center Research Monograph Kiosk */}
       <InteractiveObject
-        position={[0, 0, -3.8]}
+        position={[0, 0, -4.2]}
         isActive={nearestTargetId === mainWall.id}
         accentColor="#ea580c"
-        ringRadius={1.65}
+        ringRadius={1.55}
         onInteract={() => onInteractTarget(mainWall)}
         wasDragRef={wasDragRef}
       >
-        <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
-          <boxGeometry args={[3.2, 2.3, 0.45]} />
-          <meshStandardMaterial color="#292524" roughness={0.6} />
-        </mesh>
-        <ArchitecturalSign
-          text="EDULIFE RESEARCH"
-          subtitle="AI VOICE & PRODUCTIVITY ASSISTANT"
-          width={2.9}
-          height={0.78}
-          bgColor="#292524"
+        <ExhibitionKiosk
+          title="EduLife Publication"
+          subtitle="Read Full Paper & Architecture"
+          imagePath="/portfolio/publication.png"
           accentColor="#ea580c"
-          position={[0, 1.45, 0.25]}
-          emissiveIntensity={nearestTargetId === mainWall.id ? 0.65 : 0.32}
+          isHighlighted={nearestTargetId === mainWall.id}
         />
       </InteractiveObject>
 
-      {/* West & East Study Tables with Warm Desk Lamps */}
+      {/* Study Reading Desks */}
       {[
-        { pos: [-4.8, 0, -1.6] as [number, number, number], target: westTable, label: 'NLP & SPEECH' },
-        { pos: [4.8, 0, -1.6] as [number, number, number], target: eastTable, label: 'DOCS & REPO' },
-      ].map(({ pos, target, label }) => {
+        {
+          pos: [-4.6, 0, -0.6] as [number, number, number],
+          target: westTable,
+          title: 'Speech & NLP Pipeline',
+          subtitle: 'Audio Capture to Intent Execution',
+          img: '/portfolio/edulife.png',
+        },
+        {
+          pos: [4.6, 0, -0.6] as [number, number, number],
+          target: eastTable,
+          title: 'Publication & Source',
+          subtitle: 'tmg.chitkara.edu.in & GitHub',
+          img: '/portfolio/publication.png',
+        },
+      ].map(({ pos, target, title, subtitle, img }) => {
         const isActive = nearestTargetId === target.id;
         return (
           <InteractiveObject
@@ -88,31 +128,29 @@ export function ResearchLibraryInterior({
             position={pos}
             isActive={isActive}
             accentColor={target.accentColor}
-            ringRadius={1.4}
+            ringRadius={1.5}
             onInteract={() => onInteractTarget(target)}
             wasDragRef={wasDragRef}
           >
-            <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-              <boxGeometry args={[1.8, 0.9, 1.1]} />
-              <meshStandardMaterial color="#925e3c" roughness={0.72} />
-            </mesh>
-            {/* Warm reading lamp */}
-            <mesh position={[0.5, 1.12, -0.25]} castShadow>
-              <coneGeometry args={[0.2, 0.26, 12]} />
-              <meshStandardMaterial color="#fbbf24" emissive="#f59e0b" emissiveIntensity={0.8} />
-            </mesh>
-            <ArchitecturalSign
-              text={label}
-              width={1.7}
-              height={0.46}
-              bgColor="#292524"
-              accentColor="#fb923c"
-              position={[0, 1.45, 0.1]}
-              emissiveIntensity={isActive ? 0.6 : 0.3}
+            <ExhibitionDeskStation
+              title={title}
+              subtitle={subtitle}
+              imagePath={img}
+              accentColor={target.accentColor}
+              isHighlighted={isActive}
             />
           </InteractiveObject>
         );
       })}
+
+      <IndoorPlant position={[-8.0, 0, -6.6]} />
+      <IndoorPlant position={[8.0, 0, -6.6]} />
+      {!isMobile && (
+        <>
+          <IndoorPlant position={[-8.0, 0, 6.6]} />
+          <IndoorPlant position={[8.0, 0, 6.6]} />
+        </>
+      )}
     </InteriorRoomShell>
   );
 }

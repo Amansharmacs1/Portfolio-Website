@@ -43,8 +43,12 @@ export function DistrictProps({ isMobile }: DistrictPropsModule) {
       dummy.updateMatrix();
       binRimRef.current?.setMatrixAt(i, dummy.matrix);
     });
-    if (binBodyRef.current) binBodyRef.current.instanceMatrix.needsUpdate = true;
-    if (binRimRef.current) binRimRef.current.instanceMatrix.needsUpdate = true;
+    [binBodyRef, binRimRef].forEach((r) => {
+      if (!r.current) return;
+      r.current.instanceMatrix.needsUpdate = true;
+      r.current.computeBoundingBox();
+      r.current.computeBoundingSphere();
+    });
   }, []);
 
   return (
@@ -54,11 +58,16 @@ export function DistrictProps({ isMobile }: DistrictPropsModule) {
         ref={binBodyRef}
         args={[undefined, undefined, WASTE_BIN_POSITIONS.length]}
         castShadow
+        frustumCulled={false}
       >
         <cylinderGeometry args={[0.2, 0.18, 0.76, 10]} />
         <meshStandardMaterial color="#334155" roughness={0.55} metalness={0.4} />
       </instancedMesh>
-      <instancedMesh ref={binRimRef} args={[undefined, undefined, WASTE_BIN_POSITIONS.length]}>
+      <instancedMesh
+        ref={binRimRef}
+        args={[undefined, undefined, WASTE_BIN_POSITIONS.length]}
+        frustumCulled={false}
+      >
         <cylinderGeometry args={[0.22, 0.22, 0.08, 10]} />
         <meshStandardMaterial color="#14b8a6" roughness={0.4} metalness={0.3} />
       </instancedMesh>

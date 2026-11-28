@@ -37,7 +37,7 @@ export function LandingOverlay({
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#0f172a]">
-              Welcome to Aman&apos;s Developer District
+              Welcome to Aman&apos;s Virtual World
             </h1>
             <p className="text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase text-[#475569] mt-1.5">
               Aman Sharma · Full-Stack &amp; Software Developer

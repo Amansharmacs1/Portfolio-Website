@@ -1,5 +1,6 @@
 import { Award, ExternalLink, Trophy } from 'lucide-react';
 import type { AchievementItem } from '../../data/achievements';
+import { SafeImage } from '../ui/SafeImage';
 
 interface AchievementCardProps {
   item: AchievementItem;
@@ -48,6 +49,17 @@ export function AchievementCard({
       <p className="text-xs sm:text-sm text-[#475569] leading-relaxed mt-2">
         {item.description}
       </p>
+
+      {item.image && (
+        <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 h-28 bg-slate-100">
+          <SafeImage
+            src={item.image}
+            alt={`${item.title} — ${item.issuerOrEvent}`}
+            fallbackLabel={item.title}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      )}
 
       {item.evidenceUrl && (
         <div className="mt-3 pt-2.5 border-t border-slate-100">

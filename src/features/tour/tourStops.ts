@@ -16,7 +16,7 @@ export interface TourStop {
 export const TOUR_STOPS: TourStop[] = [
   {
     id: 'tour-plaza',
-    title: "Aman's Developer District",
+    title: "Aman's Virtual World",
     subtitle: 'Central Plaza · District Overview',
     narration:
       'Welcome to the Central Plaza. Seven specialized buildings surround this square—each is enterable in 3D or inspectable via Quick View.',
@@ -27,7 +27,7 @@ export const TOUR_STOPS: TourStop[] = [
     title: 'Project Showroom',
     subtitle: `${PROJECTS.length} Full-Stack, AI & Spatial Builds`,
     narration:
-      'The district centerpiece houses AuditAI (MERN + Gemini AI), VisionX-AI (Three.js), EventSphere (AWS), WanderStay, RentWheels, TransferHub, Zerodha Clone, and EDULIFE.',
+      'The district centerpiece houses AuditAI, WA-CRM Intelligence, VisionX-AI, EventSphere, RentWheels, TransferHub, WanderStay, Zerodha Clone, EduLife, and DreamNest AI.',
     buildingId: 'project-showroom',
     walkTo: [14.5, -7.2],
   },

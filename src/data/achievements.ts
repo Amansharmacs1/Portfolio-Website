@@ -1,11 +1,12 @@
 export interface AchievementItem {
   id: string;
   title: string;
-  category: 'Hackathon' | 'Coding & DSA' | 'Leadership Recognition';
+  category: 'Hackathon' | 'Coding & DSA' | 'Academic' | 'Engineering' | 'Leadership Recognition';
   issuerOrEvent: string;
   date: string;
   highlight: string;
   description: string;
+  image?: string;
   evidenceUrl?: string;
   evidenceLabel?: string;
 }
@@ -21,50 +22,52 @@ export interface CertificationItem {
 
 export const ACHIEVEMENTS: AchievementItem[] = [
   {
-    id: 'code-with-bharat',
-    title: 'Top-10 Finish — Code With Bharat 3.0',
+    id: 'top10-hackathon',
+    title: 'Led a Team to Top 10 among 70 Teams',
     category: 'Hackathon',
-    issuerOrEvent: '36-Hour National Hackathon · Team Nexus Flow',
-    date: 'National Hackathon',
-    highlight: 'Top 10 out of 65+ competing teams',
+    issuerOrEvent: 'National Level Hackathon · Code With Bharat 3.0',
+    date: '36-Hour Sprint',
+    highlight: 'Team Nexus Flow — WA-CRM Intelligence',
     description:
-      'Built WA-CRM Intelligence, an AI-powered lead intelligence platform and Chrome extension for WhatsApp, reaching the Top 10 among 65+ teams during a 36-hour sprint.',
-    evidenceUrl: 'https://amansharma.space',
-    evidenceLabel: 'Portfolio Record',
+      'Led Team Nexus Flow to a Top-10 finish among 65–70 competing teams by building WA-CRM Intelligence, an AI-powered WhatsApp lead intelligence platform and Chrome extension.',
+    image: '/portfolio/wacrm.jpg',
+    evidenceUrl: 'https://github.com/Amansharmacs1/wa-crm-intelligence',
+    evidenceLabel: 'View Project Repo',
   },
   {
     id: 'leetcode-350',
-    title: '350+ Problems Solved on LeetCode',
+    title: '350+ Problems Solved',
     category: 'Coding & DSA',
-    issuerOrEvent: 'LeetCode (Aman_Sharmacs1)',
+    issuerOrEvent: 'on LeetCode (Aman_Sharmacs1)',
     date: 'Ongoing',
-    highlight: 'Consistent algorithmic practice in C++ & Java',
+    highlight: 'Strong algorithmic foundation in C++ & Java',
     description:
-      'Solved over 350 Data Structures and Algorithms problems covering arrays, trees, graphs, dynamic programming, and greedy optimization.',
+      'Solved over 350 Data Structures and Algorithms problems across arrays, trees, graphs, recursion, and dynamic programming.',
     evidenceUrl: 'https://leetcode.com/u/Aman_Sharmacs1/',
     evidenceLabel: 'View LeetCode Profile',
   },
   {
-    id: 'iste-president',
-    title: 'President — ISTE Student Chapter',
-    category: 'Leadership Recognition',
+    id: 'cgpa-chitkara',
+    title: 'CGPA: 9.58/10',
+    category: 'Academic',
     issuerOrEvent: 'Chitkara University, Himachal Pradesh',
-    date: 'Sep 2026 – Present',
-    highlight: 'Progressed from Core Member to Joint Secretary to President',
+    date: 'B.E. Computer Science Engineering',
+    highlight: 'Consistent academic excellence in Core CS',
     description:
-      'Leading the chapter executive team to plan and deliver technical workshops, hackathons, and expert speaker sessions across campus.',
+      'Maintained a 9.58/10 CGPA across Data Structures & Algorithms, OOP, DBMS, Operating Systems, Computer Networks, and System Design.',
     evidenceUrl: 'https://amansharma.space',
     evidenceLabel: 'Portfolio Record',
   },
   {
-    id: 'unstop-ambassador',
-    title: 'Unstop Campus Ambassador',
+    id: 'leadership-roles',
+    title: 'Leadership Roles — Unstop & ISTE',
     category: 'Leadership Recognition',
-    issuerOrEvent: 'Unstop',
-    date: 'Jan 2026 – Jun 2026',
-    highlight: 'Campus outreach & competition community growth',
+    issuerOrEvent: 'Chitkara University ISTE Student Chapter & Unstop',
+    date: 'Nov 2024 – Present',
+    highlight: 'President (ISTE) & Campus Ambassador (Unstop)',
     description:
-      'Served as Campus Ambassador promoting national hackathons, technical competitions, and student career opportunities at Chitkara University HP.',
+      'Progressed from Core Member to Joint Secretary to President of the Chitkara University ISTE Student Chapter while also serving as Unstop Campus Ambassador.',
+    image: '/portfolio/iste1.jpeg',
     evidenceUrl: 'https://amansharma.space',
     evidenceLabel: 'Portfolio Record',
   },
@@ -77,25 +80,34 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'Apna College',
     focus: 'MongoDB, Express.js, React, Node.js',
     description:
-      'Comprehensive full-stack web development training covering REST APIs, authentication, database modeling, and responsive React frontends.',
+      'Full-stack web development certification covering REST APIs, database integration, authentication, and React interfaces.',
     verificationUrl: 'https://amansharma.space',
   },
   {
-    id: 'mongodb-crud',
-    title: 'MongoDB CRUD Operations',
-    issuer: 'MongoDB University',
-    focus: 'NoSQL Document Modeling & Queries',
+    id: 'ai-chancellor',
+    title: 'Certification of AI',
+    issuer: 'University Chancellor',
+    focus: 'Artificial Intelligence Foundations',
     description:
-      'Verified training in MongoDB document architecture, create/read/update/delete operations, and query efficiency.',
+      'University Chancellor recognition for completing applied Artificial Intelligence certification coursework.',
     verificationUrl: 'https://amansharma.space',
   },
   {
     id: 'infosys-cert',
-    title: 'Infosys Technical Certification',
+    title: 'Infosys Certification',
     issuer: 'Infosys',
     focus: 'Software Engineering & Core CS',
     description:
-      'Industry-aligned technical credential earned through Infosys learning programs.',
+      'Industry technical credential awarded through Infosys Springboard / certification programs.',
+    verificationUrl: 'https://amansharma.space',
+  },
+  {
+    id: 'mongodb-crud',
+    title: 'MongoDB CRUD operation',
+    issuer: 'MongoDB University',
+    focus: 'Document Modeling & Querying',
+    description:
+      'Verified MongoDB University certification in document modeling and CRUD query operations.',
     verificationUrl: 'https://amansharma.space',
   },
   {
@@ -104,7 +116,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     issuer: 'LetsUpgrade',
     focus: 'Generative AI & Structured Prompting',
     description:
-      'Hands-on bootcamp focused on designing reliable LLM prompts, AI tool integration, and output structuring.',
+      'Bootcamp certification covering prompt design patterns and practical generative AI workflows.',
     verificationUrl: 'https://amansharma.space',
   },
 ];

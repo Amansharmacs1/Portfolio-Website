@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Compass, Layers, Navigation, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { PERSONAL_PROFILE } from '../../data/socialLinks';
 
 interface LandmarkModalProps {
@@ -16,6 +17,27 @@ export function LandmarkModal({
   onOpenQuickView,
 }: LandmarkModalProps) {
   const isWelcome = landmarkId === 'welcome-monument';
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!landmarkId) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 30);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown, true);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [landmarkId, onClose]);
 
   return (
     <AnimatePresence>
@@ -28,6 +50,9 @@ export function LandmarkModal({
           onClick={onClose}
         >
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="landmark-modal-title"
             initial={{ opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
@@ -41,11 +66,15 @@ export function LandmarkModal({
                   <span className="font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#0f766e]">
                     District Landmark
                   </span>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-[#0f172a] mt-0.5">
-                    {isWelcome ? "Aman's Developer District" : 'Central Plaza Fountain'}
+                  <h3
+                    id="landmark-modal-title"
+                    className="text-lg sm:text-xl font-extrabold text-[#0f172a] mt-0.5"
+                  >
+                    {isWelcome ? "Aman's Virtual World" : 'Central Plaza Fountain'}
                   </h3>
                 </div>
                 <button
+                  ref={closeRef}
                   type="button"
                   onClick={onClose}
                   aria-label="Close landmark dialog"

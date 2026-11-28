@@ -9,17 +9,20 @@ export interface SocialProfile {
 
 export const PERSONAL_PROFILE = {
   name: 'Aman Sharma',
-  title: 'Computer Science Engineering Undergraduate & Full-Stack Developer',
+  title: 'Software Engineer · AI Engineer · Full Stack Developer',
   location: 'Chitkara University, Himachal Pradesh',
+  profileImageUrl: '/portfolio/aman-profile.jpg',
+  logoUrl: '/portfolio/code_logo.jpeg',
   headline:
-    'Building practical full-stack web platforms, open-source developer utilities, and applied AI tools.',
+    'Crafting premium, scalable, and dynamic web experiences with an obsession for detail.',
   about:
-    'I am a Computer Science Engineering student at Chitkara University, Himachal Pradesh (CGPA 9.58/10), focused on software development, full-stack MERN engineering, and building practical products. Alongside shipping web platforms, npm packages, and AI tools, I lead the ISTE Student Chapter as President and actively practice algorithmic problem solving.',
+    'I am a Computer Science undergraduate with strong foundations in Data Structures & Algorithms, OOP, DBMS, Operating Systems, Computer Networks, and System Design fundamentals. Experienced in building scalable applications using Node.js, Express.js, MongoDB, React, and cloud deployment technologies. Passionate about backend engineering, distributed systems, API design, and performance optimization.',
   email: 'amansharmacs11@gmail.com',
-  portfolioUrl: 'https://amansharma.space',
+  portfolioUrl:
+    (import.meta.env.VITE_CLASSIC_PORTFOLIO_URL as string | undefined) ||
+    'https://amansharma.space',
   githubHandle: 'amansharmacs1',
-  /** Set to a verified local path (e.g. '/Aman_Sharma_Resume.pdf') once a PDF is placed in public/. */
-  resumePdfUrl: null as string | null,
+  resumePdfUrl: '/portfolio/Aman_Sharma_Resume.pdf',
 };
 
 export const SOCIAL_LINKS: SocialProfile[] = [
@@ -27,16 +30,16 @@ export const SOCIAL_LINKS: SocialProfile[] = [
     id: 'github',
     label: 'GitHub',
     handle: '@amansharmacs1',
-    description: 'Open-source repositories, MERN applications, and utility libraries.',
+    description: '37+ repositories including AuditAI, DreamNest-AI, otpcraft, and validatorcraft.',
     url: 'https://github.com/amansharmacs1',
     accentColor: '#1e293b',
   },
   {
     id: 'linkedin',
     label: 'LinkedIn',
-    handle: 'in/amansharmacs',
-    description: 'Academic milestones, ISTE leadership, and engineering updates.',
-    url: 'https://www.linkedin.com/in/amansharmacs',
+    handle: 'linkedin.com/in/amansharmacs',
+    description: 'Connect for software engineering roles, collaborations, and leadership updates.',
+    url: 'https://linkedin.com/in/amansharmacs',
     accentColor: '#0284c7',
   },
   {
@@ -51,7 +54,7 @@ export const SOCIAL_LINKS: SocialProfile[] = [
     id: 'portfolio',
     label: 'Portfolio',
     handle: 'amansharma.space',
-    description: 'Primary developer portfolio website.',
+    description: 'Original full-stack developer portfolio website.',
     url: 'https://amansharma.space',
     accentColor: '#0d9488',
   },
@@ -59,20 +62,16 @@ export const SOCIAL_LINKS: SocialProfile[] = [
     id: 'email',
     label: 'Contact / Email',
     handle: 'amansharmacs11@gmail.com',
-    description: 'Direct email for engineering roles, collaborations, or inquiries.',
+    description: 'Direct email for opportunities, questions, or collaborations.',
     url: 'mailto:amansharmacs11@gmail.com',
     accentColor: '#0d9488',
   },
   {
     id: 'resume',
     label: 'Resume',
-    handle: PERSONAL_PROFILE.resumePdfUrl
-      ? 'Download PDF Resume'
-      : 'Available via Portfolio / Email Request',
-    description: PERSONAL_PROFILE.resumePdfUrl
-      ? 'Open or download verified PDF resume.'
-      : 'No local PDF file is bundled yet — view my profile on amansharma.space or request via email.',
-    url: PERSONAL_PROFILE.resumePdfUrl ?? undefined,
+    handle: 'Aman_Sharma_Resume.pdf',
+    description: 'Open or download verified PDF resume.',
+    url: '/portfolio/Aman_Sharma_Resume.pdf',
     accentColor: '#6366f1',
   },
 ];

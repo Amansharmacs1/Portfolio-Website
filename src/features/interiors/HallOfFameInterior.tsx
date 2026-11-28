@@ -1,7 +1,12 @@
-import { ArchitecturalSign } from '../../components/buildings/ArchitecturalSign';
 import { ACHIEVEMENTS, CERTIFICATIONS } from '../../data/achievements';
 import { InteractiveObject } from '../interactions/InteractiveObject';
 import type { InteractiveTarget } from '../interactions/InteractionRegistry';
+import {
+  ExhibitionKiosk,
+  GlassTrophyCase,
+  IndoorPlant,
+  WallScreenPanel,
+} from './ExhibitionPanels';
 import { InteriorRoomShell } from './InteriorRoomShell';
 import { getInteriorInteractiveTargets, HALL_TROPHY_COORDS } from './interiorLayouts';
 
@@ -17,6 +22,7 @@ interface InteriorProps {
 export function HallOfFameInterior({
   nearestTargetId,
   wasDragRef,
+  isMobile,
   onFloorClick,
   onInteractTarget,
   onExit,
@@ -29,27 +35,48 @@ export function HallOfFameInterior({
     <InteriorRoomShell
       buildingId="hall-of-fame"
       roomTitle="HALL OF FAME"
-      roomSubtitle="AWARDS, CERTIFICATIONS & LEADERSHIP GALLERY"
+      roomSubtitle="CAREER MILESTONES, CERTIFICATIONS & LEADERSHIP"
       nearestTargetId={nearestTargetId}
       wasDragRef={wasDragRef}
       onFloorClick={onFloorClick}
       onExit={onExit}
     >
-      {/* Warm Gallery Carpet Runner */}
-      <mesh position={[0, 0.015, 0.4]} receiveShadow>
-        <boxGeometry args={[2.8, 0.02, 11.2]} />
-        <meshStandardMaterial color="#fde68a" roughness={0.8} />
+      {/* Warm museum gallery runner */}
+      <mesh position={[0, 0.015, 0.2]} receiveShadow>
+        <boxGeometry args={[3.0, 0.02, 12.5]} />
+        <meshStandardMaterial color="#fef3c7" roughness={0.82} />
       </mesh>
 
-      {/* Classical interior colonnade pillars */}
-      {[-8.4, 8.4].map((px, idx) => (
-        <mesh key={idx} position={[px, 2.5, -5.8]} castShadow>
-          <cylinderGeometry args={[0.3, 0.34, 5.0, 14]} />
-          <meshStandardMaterial color="#ebe4d5" roughness={0.68} />
-        </mesh>
-      ))}
+      {/* North Wall Real Milestone & Leadership Photo Frames */}
+      <WallScreenPanel
+        title="National Hackathon Top-10"
+        subtitle="WA-CRM Intelligence · Team Nexus Flow"
+        imagePath="/portfolio/wacrm.jpg"
+        accentColor="#f59e0b"
+        position={[-4.6, 2.65, -8.38]}
+        width={3.2}
+        height={1.85}
+      />
+      <WallScreenPanel
+        title="ISTE Student Chapter"
+        subtitle="Core Member → Joint Secretary → President"
+        imagePath="/portfolio/iste1.jpeg"
+        accentColor="#d97706"
+        position={[0, 2.65, -8.38]}
+        width={3.2}
+        height={1.85}
+      />
+      <WallScreenPanel
+        title="Unstop Campus Ambassador"
+        subtitle="Jan 2026 – June 2026 · Community Growth"
+        imagePath="/portfolio/unstop1.jpeg"
+        accentColor="#0d9488"
+        position={[4.6, 2.65, -8.38]}
+        width={3.2}
+        height={1.85}
+      />
 
-      {/* 4 Illuminated Trophy Pedestals */}
+      {/* 4 Glass Trophy Display Cases */}
       {ACHIEVEMENTS.map((ach, idx) => {
         const [hx, hz] = HALL_TROPHY_COORDS[idx] ?? [0, 0];
         const target = targets.find((t) => t.payloadId === ach.id)!;
@@ -65,84 +92,59 @@ export function HallOfFameInterior({
             onInteract={() => onInteractTarget(target)}
             wasDragRef={wasDragRef}
           >
-            <mesh position={[0, 0.52, 0]} castShadow receiveShadow>
-              <cylinderGeometry args={[0.48, 0.58, 1.04, 14]} />
-              <meshStandardMaterial color="#fffbeb" roughness={0.5} />
-            </mesh>
-            {/* Golden trophy chalice */}
-            <mesh position={[0, 1.28, 0]} castShadow>
-              <cylinderGeometry args={[0.28, 0.12, 0.44, 14]} />
-              <meshStandardMaterial
-                color="#fbbf24"
-                emissive="#f59e0b"
-                emissiveIntensity={isActive ? 0.95 : 0.45}
-                metalness={0.8}
-                roughness={0.2}
-              />
-            </mesh>
-            <ArchitecturalSign
-              text={ach.title.split('—')[0].trim().toUpperCase()}
-              subtitle={ach.category}
-              width={2.05}
-              height={0.52}
-              bgColor="#1c1917"
+            <GlassTrophyCase
+              title={ach.title}
+              subtitle={ach.issuerOrEvent}
               accentColor="#f59e0b"
-              position={[0, 1.9, 0.08]}
-              emissiveIntensity={isActive ? 0.65 : 0.3}
+              isHighlighted={isActive}
             />
           </InteractiveObject>
         );
       })}
 
-      {/* Certifications Display Stand */}
+      {/* Certifications Kiosk */}
       <InteractiveObject
-        position={[-4.5, 0, 1.0]}
+        position={[-5.4, 0, 0.8]}
         isActive={nearestTargetId === certTarget.id}
         accentColor="#d97706"
         ringRadius={1.45}
         onInteract={() => onInteractTarget(certTarget)}
         wasDragRef={wasDragRef}
       >
-        <mesh position={[0, 0.9, 0]} castShadow>
-          <boxGeometry args={[2.1, 1.8, 0.35]} />
-          <meshStandardMaterial color="#292524" roughness={0.6} />
-        </mesh>
-        <ArchitecturalSign
-          text="CERTIFICATIONS"
-          subtitle={`${CERTIFICATIONS.length} VERIFIED CREDENTIALS`}
-          width={1.95}
-          height={0.62}
-          bgColor="#1c1917"
-          accentColor="#f59e0b"
-          position={[0, 1.25, 0.2]}
-          emissiveIntensity={nearestTargetId === certTarget.id ? 0.65 : 0.32}
+        <ExhibitionKiosk
+          title={`Certifications (${CERTIFICATIONS.length})`}
+          subtitle="MERN · AI · Infosys · MongoDB · Prompts"
+          accentColor="#d97706"
+          isHighlighted={nearestTargetId === certTarget.id}
         />
       </InteractiveObject>
 
-      {/* Leadership Timeline Exhibit */}
+      {/* Leadership Kiosk */}
       <InteractiveObject
-        position={[4.5, 0, 1.0]}
+        position={[5.4, 0, 0.8]}
         isActive={nearestTargetId === leadTarget.id}
         accentColor="#0d9488"
         ringRadius={1.45}
         onInteract={() => onInteractTarget(leadTarget)}
         wasDragRef={wasDragRef}
       >
-        <mesh position={[0, 0.9, 0]} castShadow>
-          <boxGeometry args={[2.1, 1.8, 0.35]} />
-          <meshStandardMaterial color="#1e293b" roughness={0.6} />
-        </mesh>
-        <ArchitecturalSign
-          text="ISTE LEADERSHIP"
-          subtitle="CORE · JOINT SEC · PRESIDENT"
-          width={1.95}
-          height={0.62}
-          bgColor="#134e4a"
-          accentColor="#2dd4bf"
-          position={[0, 1.25, 0.2]}
-          emissiveIntensity={nearestTargetId === leadTarget.id ? 0.65 : 0.32}
+        <ExhibitionKiosk
+          title="ISTE & Unstop Leadership"
+          subtitle="Chitkara University Student Chapter"
+          imagePath="/portfolio/iste1.jpeg"
+          accentColor="#0d9488"
+          isHighlighted={nearestTargetId === leadTarget.id}
         />
       </InteractiveObject>
+
+      <IndoorPlant position={[-9.2, 0, -7.2]} />
+      <IndoorPlant position={[9.2, 0, -7.2]} />
+      {!isMobile && (
+        <>
+          <IndoorPlant position={[-9.2, 0, 7.2]} />
+          <IndoorPlant position={[9.2, 0, 7.2]} />
+        </>
+      )}
     </InteriorRoomShell>
   );
 }

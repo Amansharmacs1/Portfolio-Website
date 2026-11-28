@@ -50,7 +50,7 @@ export const EXTERIOR_INTERACTIVE_TARGETS: InteractiveTarget[] = [
     position: [-5.4, 0, 9.2],
     radius: 3.0,
     promptLabel: 'Read District Guide',
-    title: "Aman's Developer District",
+    title: "Aman's Virtual World",
     subtitle: 'Central Plaza Welcome Monument',
     accentColor: '#14b8a6',
     payloadId: 'welcome-monument',

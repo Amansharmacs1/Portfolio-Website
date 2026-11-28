@@ -1,9 +1,9 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 interface AmbientNPCsProps {
-  isMobile: boolean;
+  enabled: boolean;
 }
 
 interface NpcRoute {
@@ -71,6 +71,12 @@ function AmbientVisitor({ route }: { route: NpcRoute }) {
     [route.hairColor, route.hoodieColor]
   );
 
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
+
   useFrame(({ clock }) => {
     const t = clock.elapsedTime * route.speed + route.phaseOffset;
     const x = route.centerX + Math.cos(t) * route.radiusX;
@@ -137,10 +143,10 @@ function AmbientVisitor({ route }: { route: NpcRoute }) {
 
 /**
  * Lightweight animated visitors bringing life to the developer district.
- * Automatically disabled on mobile to preserve GPU headroom.
+ * Automatically disabled in low-power / mobile quality tiers to preserve GPU headroom.
  */
-export function AmbientNPCs({ isMobile }: AmbientNPCsProps) {
-  if (isMobile) return null;
+export function AmbientNPCs({ enabled }: AmbientNPCsProps) {
+  if (!enabled) return null;
 
   return (
     <group>

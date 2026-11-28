@@ -2,21 +2,30 @@ import { GraduationCap, UserCheck } from 'lucide-react';
 import { Timeline } from '../../components/portfolio/Timeline';
 import { EDUCATION, EXPERIENCES, JOURNEY_TIMELINE } from '../../data/experience';
 import { PERSONAL_PROFILE } from '../../data/socialLinks';
+import { SafeImage } from '../../components/ui/SafeImage';
 
 export function CampusCornerContent() {
   return (
     <div className="space-y-6">
       {/* About & Education Split */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-        <div className="lg:col-span-3 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm">
-          <span className="font-mono-label text-[10px] uppercase tracking-wider text-[#0f766e]">
-            About Me
-          </span>
-          <h3 className="text-xl font-extrabold text-[#0f172a] mt-1">
-            {PERSONAL_PROFILE.name}
-          </h3>
-          <p className="text-xs font-semibold text-[#475569] mt-0.5">{PERSONAL_PROFILE.title}</p>
-          <p className="text-sm text-[#334155] leading-relaxed mt-3">{PERSONAL_PROFILE.about}</p>
+        <div className="lg:col-span-3 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row gap-4 items-start">
+          <SafeImage
+            src={PERSONAL_PROFILE.profileImageUrl}
+            alt="Aman Sharma portrait"
+            fallbackLabel="Aman Sharma"
+            className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover object-[center_35%] border border-slate-200 shadow-sm shrink-0"
+          />
+          <div>
+            <span className="font-mono-label text-[10px] uppercase tracking-wider text-[#0f766e]">
+              About Me
+            </span>
+            <h3 className="text-xl font-extrabold text-[#0f172a] mt-0.5">
+              {PERSONAL_PROFILE.name}
+            </h3>
+            <p className="text-xs font-semibold text-[#475569] mt-0.5">{PERSONAL_PROFILE.title}</p>
+            <p className="text-sm text-[#334155] leading-relaxed mt-3">{PERSONAL_PROFILE.about}</p>
+          </div>
         </div>
 
         <div className="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm">
@@ -29,9 +38,7 @@ export function CampusCornerContent() {
           <h4 className="text-base font-extrabold text-[#0f172a]">{EDUCATION.institution}</h4>
           <p className="text-xs font-medium text-[#64748b]">{EDUCATION.location}</p>
           <div className="mt-3 p-3 rounded-xl bg-teal-50/70 border border-teal-200/70">
-            <div className="text-xs font-bold text-[#0f172a]">
-              {EDUCATION.degree} — {EDUCATION.branch}
-            </div>
+            <div className="text-xs font-bold text-[#0f172a]">{EDUCATION.degree}</div>
             <div className="font-mono-label text-xs font-bold text-[#0f766e] mt-1">
               CGPA: {EDUCATION.cgpa}
             </div>
@@ -49,7 +56,7 @@ export function CampusCornerContent() {
         <div className="flex items-center gap-2">
           <UserCheck className="w-4 h-4 text-[#0f766e]" />
           <h3 className="font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
-            Experience & Campus Leadership
+            Experience & Leadership
           </h3>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -58,11 +65,19 @@ export function CampusCornerContent() {
               key={exp.id}
               className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-label text-[10px] uppercase tracking-wider text-[#0f766e]">
-                  {exp.type} · {exp.duration}
-                </span>
-              </div>
+              {exp.image && (
+                <div className="w-full h-36 rounded-xl overflow-hidden border border-slate-200 mb-3 bg-slate-100">
+                  <SafeImage
+                    src={exp.image}
+                    alt={`${exp.role} at ${exp.organization}`}
+                    fallbackLabel={exp.organization}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              <span className="font-mono-label text-[10px] uppercase tracking-wider text-[#0f766e]">
+                {exp.type} · {exp.duration}
+              </span>
               <h4 className="text-base font-extrabold text-[#0f172a] mt-1">{exp.role}</h4>
               <p className="text-xs font-semibold text-[#475569]">{exp.organization}</p>
               <p className="text-xs sm:text-sm text-[#475569] mt-2 leading-relaxed">
@@ -81,7 +96,7 @@ export function CampusCornerContent() {
       {/* Personal Timeline */}
       <section className="rounded-2xl bg-white border border-slate-200 p-5">
         <h3 className="font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#64748b] mb-3.5">
-          District & Campus Timeline
+          Campus Leadership Timeline
         </h3>
         <Timeline items={JOURNEY_TIMELINE} accentColor="#0d9488" />
       </section>

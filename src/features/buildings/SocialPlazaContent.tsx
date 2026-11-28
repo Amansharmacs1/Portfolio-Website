@@ -94,22 +94,10 @@ export function SocialPlazaContent() {
                     rel={item.url.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#172030] hover:bg-[#0f172a] text-white text-xs font-semibold transition"
                   >
-                    <span>Open {item.label}</span>
+                    {isResume && <FileText className="w-3.5 h-3.5 text-teal-300" />}
+                    <span>{isResume ? 'Open Resume PDF' : `Open ${item.label}`}</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
-                ) : isResume ? (
-                  <div className="flex flex-wrap gap-2">
-                    <a
-                      href={PERSONAL_PROFILE.portfolioUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#172030] hover:bg-[#0f172a] text-white text-xs font-semibold transition"
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      Visit amansharma.space
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
                 ) : null}
               </div>
             </article>

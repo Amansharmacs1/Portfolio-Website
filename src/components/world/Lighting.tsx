@@ -1,9 +1,9 @@
 interface LightingProps {
-  isMobile: boolean;
+  shadowMapSize?: number;
 }
 
-export function Lighting({ isMobile }: LightingProps) {
-  const shadowSize = isMobile ? 1024 : 2048;
+export function Lighting({ shadowMapSize = 2048 }: LightingProps) {
+  const shadowSize = shadowMapSize;
 
   return (
     <>

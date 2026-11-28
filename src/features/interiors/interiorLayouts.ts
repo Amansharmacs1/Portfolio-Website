@@ -14,184 +14,198 @@ export interface InteriorBounds {
   spawn: [number, number];
   exitPos: [number, number];
   floorColor: string;
+  floorAccentColor: string;
   wallColor: string;
+  wainscotColor: string;
   accentColor: string;
   obstacles: Array<{ x: number; z: number; radius: number }>;
 }
 
 export const INTERIOR_LAYOUTS: Record<BuildingId, InteriorBounds> = {
   'project-showroom': {
-    minX: -12.2,
-    maxX: 12.2,
-    minZ: -9.2,
-    maxZ: 9.2,
-    spawn: [0, 6.8],
-    exitPos: [0, 8.2],
-    floorColor: '#ece8f6',
-    wallColor: '#f6f4fa',
+    minX: -12.5,
+    maxX: 12.5,
+    minZ: -9.5,
+    maxZ: 9.5,
+    spawn: [0, 6.2],
+    exitPos: [0, 8.3],
+    floorColor: '#ebe7f4',
+    floorAccentColor: '#ddd6fe',
+    wallColor: '#f8fafc',
+    wainscotColor: '#e2e8f0',
     accentColor: '#7c3aed',
     obstacles: [
-      { x: -5.2, z: -4.2, radius: 1.05 },
-      { x: 0, z: -4.8, radius: 1.15 },
-      { x: 5.2, z: -4.2, radius: 1.05 },
-      { x: -7.8, z: 0.4, radius: 0.95 },
-      { x: -3.0, z: 0.8, radius: 0.95 },
-      { x: 3.0, z: 0.8, radius: 0.95 },
-      { x: 7.8, z: 0.4, radius: 0.95 },
-      { x: 0, z: 3.4, radius: 0.95 },
+      { x: -6.8, z: -5.2, radius: 1.05 },
+      { x: 0, z: -5.4, radius: 1.05 },
+      { x: 6.8, z: -5.2, radius: 1.05 },
+      { x: -8.2, z: -1.0, radius: 1.0 },
+      { x: -2.8, z: -1.0, radius: 1.0 },
+      { x: 2.8, z: -1.0, radius: 1.0 },
+      { x: 8.2, z: -1.0, radius: 1.0 },
+      { x: -6.2, z: 3.2, radius: 1.0 },
+      { x: 0, z: 2.4, radius: 1.0 },
+      { x: 6.2, z: 3.2, radius: 1.0 },
     ],
   },
   'tech-store': {
-    minX: -10.2,
-    maxX: 10.2,
-    minZ: -7.4,
-    maxZ: 7.4,
+    minX: -10.5,
+    maxX: 10.5,
+    minZ: -8.5,
+    maxZ: 8.5,
     spawn: [0, 5.4],
-    exitPos: [0, 6.6],
-    floorColor: '#e8eff7',
-    wallColor: '#f5f8fc',
+    exitPos: [0, 7.3],
+    floorColor: '#eaeff6',
+    floorAccentColor: '#dbeafe',
+    wallColor: '#f8fafc',
+    wainscotColor: '#e2e8f0',
     accentColor: '#3b82f6',
     obstacles: [
-      { x: -6.4, z: -3.8, radius: 0.9 },
-      { x: -2.2, z: -4.2, radius: 0.9 },
-      { x: 2.2, z: -4.2, radius: 0.9 },
-      { x: 6.4, z: -3.8, radius: 0.9 },
-      { x: -4.8, z: 0.6, radius: 0.9 },
-      { x: 0, z: -0.2, radius: 0.95 },
-      { x: 4.8, z: 0.6, radius: 0.9 },
+      { x: -6.2, z: -4.2, radius: 1.05 },
+      { x: 0, z: -4.4, radius: 1.05 },
+      { x: 6.2, z: -4.2, radius: 1.05 },
+      { x: -6.2, z: 0.6, radius: 1.05 },
+      { x: 0, z: 0.4, radius: 1.05 },
+      { x: 6.2, z: 0.6, radius: 1.05 },
     ],
   },
   'hall-of-fame': {
-    minX: -10.2,
-    maxX: 10.2,
-    minZ: -7.4,
-    maxZ: 7.4,
+    minX: -10.5,
+    maxX: 10.5,
+    minZ: -8.5,
+    maxZ: 8.5,
     spawn: [0, 5.4],
-    exitPos: [0, 6.6],
-    floorColor: '#f3ede1',
-    wallColor: '#faf6ee',
+    exitPos: [0, 7.3],
+    floorColor: '#f3ede2',
+    floorAccentColor: '#fef3c7',
+    wallColor: '#fbf8f1',
+    wainscotColor: '#e7dfd0',
     accentColor: '#f59e0b',
     obstacles: [
-      { x: -6.0, z: -3.2, radius: 0.85 },
-      { x: -2.0, z: -3.6, radius: 0.85 },
-      { x: 2.0, z: -3.6, radius: 0.85 },
-      { x: 6.0, z: -3.2, radius: 0.85 },
-      { x: -4.5, z: 1.0, radius: 0.9 },
-      { x: 4.5, z: 1.0, radius: 0.9 },
+      { x: -6.2, z: -4.0, radius: 0.9 },
+      { x: -2.1, z: -4.4, radius: 0.9 },
+      { x: 2.1, z: -4.4, radius: 0.9 },
+      { x: 6.2, z: -4.0, radius: 0.9 },
+      { x: -5.4, z: 0.8, radius: 1.05 },
+      { x: 5.4, z: 0.8, radius: 1.05 },
     ],
   },
   'open-source-hub': {
-    minX: -10.2,
-    maxX: 10.2,
-    minZ: -7.4,
-    maxZ: 7.4,
+    minX: -10.5,
+    maxX: 10.5,
+    minZ: -8.5,
+    maxZ: 8.5,
     spawn: [0, 5.4],
-    exitPos: [0, 6.6],
-    floorColor: '#e7f2ee',
-    wallColor: '#f3f9f7',
+    exitPos: [0, 7.3],
+    floorColor: '#e9f0ed',
+    floorAccentColor: '#d1fae5',
+    wallColor: '#f6faf8',
+    wainscotColor: '#dce6e1',
     accentColor: '#10b981',
     obstacles: [
-      { x: -5.4, z: -3.8, radius: 0.95 },
-      { x: 0, z: -4.2, radius: 0.95 },
-      { x: 5.4, z: -3.8, radius: 0.95 },
-      { x: -4.2, z: 0.8, radius: 0.95 },
-      { x: 4.2, z: 0.8, radius: 0.95 },
-      { x: 0, z: 0.2, radius: 0.9 },
+      { x: -4.6, z: -3.6, radius: 1.15 },
+      { x: 4.6, z: -3.6, radius: 1.15 },
+      { x: -5.8, z: 1.0, radius: 1.1 },
+      { x: 0, z: 0.2, radius: 1.05 },
+      { x: 5.8, z: 1.0, radius: 1.1 },
     ],
   },
   'research-library': {
-    minX: -9.2,
-    maxX: 9.2,
-    minZ: -6.8,
-    maxZ: 6.8,
+    minX: -9.5,
+    maxX: 9.5,
+    minZ: -8.0,
+    maxZ: 8.0,
     spawn: [0, 5.0],
-    exitPos: [0, 6.0],
+    exitPos: [0, 6.8],
     floorColor: '#efe7db',
-    wallColor: '#faf5ed',
+    floorAccentColor: '#fed7aa',
+    wallColor: '#faf6ee',
+    wainscotColor: '#e5dac8',
     accentColor: '#ea580c',
     obstacles: [
-      { x: 0, z: -3.8, radius: 1.1 },
-      { x: -4.8, z: -1.6, radius: 0.95 },
-      { x: 4.8, z: -1.6, radius: 0.95 },
-      { x: -4.6, z: 1.8, radius: 0.85 },
-      { x: 4.6, z: 1.8, radius: 0.85 },
+      { x: 0, z: -4.2, radius: 1.1 },
+      { x: -4.6, z: -0.6, radius: 1.1 },
+      { x: 4.6, z: -0.6, radius: 1.1 },
     ],
   },
   'campus-corner': {
-    minX: -9.2,
-    maxX: 9.2,
-    minZ: -6.8,
-    maxZ: 6.8,
+    minX: -9.5,
+    maxX: 9.5,
+    minZ: -8.0,
+    maxZ: 8.0,
     spawn: [0, 5.0],
-    exitPos: [0, 6.0],
+    exitPos: [0, 6.8],
     floorColor: '#e8efed',
-    wallColor: '#f6f8f7',
+    floorAccentColor: '#ccfbf1',
+    wallColor: '#f7faf9',
+    wainscotColor: '#dce5e2',
     accentColor: '#0d9488',
     obstacles: [
-      { x: -4.8, z: -3.0, radius: 0.95 },
-      { x: 0, z: -3.6, radius: 0.95 },
-      { x: 4.8, z: -3.0, radius: 0.95 },
-      { x: 0, z: 0.8, radius: 0.85 },
+      { x: -5.0, z: -3.4, radius: 1.05 },
+      { x: 0, z: -4.0, radius: 1.05 },
+      { x: 5.0, z: -3.4, radius: 1.05 },
     ],
   },
   'social-plaza': {
-    minX: -10.8,
-    maxX: 10.8,
-    minZ: -6.4,
-    maxZ: 6.4,
+    minX: -11.0,
+    maxX: 11.0,
+    minZ: -7.5,
+    maxZ: 7.5,
     spawn: [0, 4.6],
-    exitPos: [0, 5.6],
-    floorColor: '#e8eff5',
-    wallColor: '#f5f8fc',
+    exitPos: [0, 6.4],
+    floorColor: '#e9eff5',
+    floorAccentColor: '#e0f2fe',
+    wallColor: '#f7f9fc',
+    wainscotColor: '#dce4ee',
     accentColor: '#0284c7',
     obstacles: [
-      { x: -7.2, z: -3.2, radius: 0.85 },
-      { x: -3.6, z: -3.2, radius: 0.85 },
-      { x: 0, z: -3.2, radius: 0.85 },
-      { x: 3.6, z: -3.2, radius: 0.85 },
-      { x: 7.2, z: -3.2, radius: 0.85 },
+      { x: -7.2, z: -3.4, radius: 0.95 },
+      { x: -3.6, z: -3.4, radius: 0.95 },
+      { x: 0, z: -3.4, radius: 0.95 },
+      { x: 3.6, z: -3.4, radius: 0.95 },
+      { x: 7.2, z: -3.4, radius: 0.95 },
     ],
   },
 };
 
 export const PROJECT_BOOTH_COORDS: Array<[number, number]> = [
-  [-5.2, -4.2], // AuditAI (Featured)
-  [0, -4.8], // VisionX-AI (Featured)
-  [5.2, -4.2], // EventSphere (Featured)
-  [-7.8, 0.4], // WanderStay
-  [-3.0, 0.8], // RentWheels
-  [3.0, 0.8], // TransferHub
-  [7.8, 0.4], // Zerodha Clone
-  [0, 3.4], // EDULIFE
+  [-6.8, -5.2], // AuditAI
+  [0, -5.4], // WA-CRM Intelligence
+  [6.8, -5.2], // VisionX-AI
+  [-8.2, -1.0], // EventSphere
+  [-2.8, -1.0], // RentWheels
+  [2.8, -1.0], // TransferHub
+  [8.2, -1.0], // WanderStay
+  [-6.2, 3.2], // Zerodha Clone
+  [0, 2.4], // EduLife
+  [6.2, 3.2], // DreamNest AI
 ];
 
 export const TECH_STATION_COORDS: Array<[number, number]> = [
-  [-6.4, -3.8],
-  [-2.2, -4.2],
-  [2.2, -4.2],
-  [6.4, -3.8],
-  [-4.8, 0.6],
-  [0, -0.2],
-  [4.8, 0.6],
+  [-6.2, -4.2],
+  [0, -4.4],
+  [6.2, -4.2],
+  [-6.2, 0.6],
+  [0, 0.4],
+  [6.2, 0.6],
 ];
 
 export const HALL_TROPHY_COORDS: Array<[number, number]> = [
-  [-6.0, -3.2],
-  [-2.0, -3.6],
-  [2.0, -3.6],
-  [6.0, -3.2],
+  [-6.2, -4.0],
+  [-2.1, -4.4],
+  [2.1, -4.4],
+  [6.2, -4.0],
 ];
 
 export const SOCIAL_KIOSK_COORDS: Array<[number, number]> = [
-  [-7.2, -3.2],
-  [-3.6, -3.2],
-  [0, -3.2],
-  [3.6, -3.2],
-  [7.2, -3.2],
+  [-7.2, -3.4],
+  [-3.6, -3.4],
+  [0, -3.4],
+  [3.6, -3.4],
+  [7.2, -3.4],
 ];
 
 /**
- * Resolves interior player collisions against room boundaries and exhibits.
+ * Resolves interior player collisions against all 4 enclosed walls and exhibition furniture.
  */
 export function resolveInteriorCollisions(
   targetX: number,
@@ -200,8 +214,8 @@ export function resolveInteriorCollisions(
   radius: number = 0.58
 ): [number, number] {
   const layout = INTERIOR_LAYOUTS[buildingId];
-  let x = Math.max(layout.minX + radius, Math.min(layout.maxX - radius, targetX));
-  let z = Math.max(layout.minZ + radius, Math.min(layout.maxZ - radius, targetZ));
+  let x = Math.max(layout.minX + radius + 0.3, Math.min(layout.maxX - radius - 0.3, targetX));
+  let z = Math.max(layout.minZ + radius + 0.3, Math.min(layout.maxZ - radius - 0.3, targetZ));
 
   for (let i = 0; i < layout.obstacles.length; i++) {
     const obs = layout.obstacles[i];
@@ -221,24 +235,21 @@ export function resolveInteriorCollisions(
     }
   }
 
-  x = Math.max(layout.minX + radius, Math.min(layout.maxX - radius, x));
-  z = Math.max(layout.minZ + radius, Math.min(layout.maxZ - radius, z));
+  x = Math.max(layout.minX + radius + 0.3, Math.min(layout.maxX - radius - 0.3, x));
+  z = Math.max(layout.minZ + radius + 0.3, Math.min(layout.maxZ - radius - 0.3, z));
   return [x, z];
 }
 
-/**
- * Builds the proximity interaction targets for whichever building interior is currently active.
- */
 export function getInteriorInteractiveTargets(buildingId: BuildingId): InteractiveTarget[] {
   const layout = INTERIOR_LAYOUTS[buildingId];
   const exitTarget: InteractiveTarget = {
     id: `exit-${buildingId}`,
     kind: 'interior-exit',
     position: [layout.exitPos[0], 0, layout.exitPos[1]],
-    radius: 2.3,
+    radius: 2.35,
     promptLabel: 'Exit to District',
     title: 'Exit Doorway',
-    subtitle: "Return to Aman's Developer District",
+    subtitle: "Return to Aman's Virtual World",
     accentColor: '#14b8a6',
     buildingId,
   };
@@ -251,7 +262,7 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
         kind: 'project-booth',
         position: [px, 0, pz],
         radius: 2.55,
-        promptLabel: `View ${proj.name}`,
+        promptLabel: `Inspect ${proj.name}`,
         title: proj.name,
         subtitle: proj.tagline,
         accentColor: proj.accentColor,
@@ -269,7 +280,7 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
         id: `skill-${cat.id}`,
         kind: 'skill-station',
         position: [sx, 0, sz],
-        radius: 2.45,
+        radius: 2.55,
         promptLabel: `Explore ${cat.title}`,
         title: cat.title,
         subtitle: cat.subtitle,
@@ -302,11 +313,11 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       {
         id: 'hall-certificates',
         kind: 'certificate-wall',
-        position: [-4.5, 0, 1.0],
-        radius: 2.4,
+        position: [-5.4, 0, 0.8],
+        radius: 2.45,
         promptLabel: `View Certifications (${CERTIFICATIONS.length})`,
-        title: 'Verified Certifications Wall',
-        subtitle: 'MERN, MongoDB, Infosys & Prompt Engineering',
+        title: 'Verified Certifications',
+        subtitle: 'MERN, AI, Infosys, MongoDB & Prompt Engineering',
         accentColor: '#d97706',
         buildingId,
         payloadId: 'certifications',
@@ -314,8 +325,8 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       {
         id: 'hall-leadership',
         kind: 'leadership-board',
-        position: [4.5, 0, 1.0],
-        radius: 2.4,
+        position: [5.4, 0, 0.8],
+        radius: 2.45,
         promptLabel: 'View Leadership Timeline',
         title: 'ISTE & Unstop Leadership',
         subtitle: 'Chitkara University Student Chapter Progression',
@@ -328,32 +339,20 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
   }
 
   if (buildingId === 'open-source-hub') {
-    const repoCoords: Array<[number, number]> = [
-      [-5.4, -3.8],
-      [0, -4.2],
-      [5.4, -3.8],
-    ];
     const pkgCoords: Array<[number, number]> = [
-      [-4.2, 0.8],
-      [4.2, 0.8],
+      [-4.6, -3.6],
+      [4.6, -3.6],
     ];
-    const repoTargets: InteractiveTarget[] = OPEN_SOURCE_REPOS.map((repo, idx) => ({
-      id: `repo-${repo.name}`,
-      kind: 'repo-terminal',
-      position: [repoCoords[idx][0], 0, repoCoords[idx][1]],
-      radius: 2.45,
-      promptLabel: `Inspect ${repo.name}`,
-      title: repo.name,
-      subtitle: `${repo.language} Repository`,
-      accentColor: '#10b981',
-      buildingId,
-      payloadId: repo.name,
-    }));
+    const repoCoords: Array<[number, number]> = [
+      [-5.8, 1.0],
+      [0, 0.2],
+      [5.8, 1.0],
+    ];
     const pkgTargets: InteractiveTarget[] = NPM_PACKAGES.map((pkg, idx) => ({
       id: `pkg-${pkg.name}`,
       kind: 'package-stand',
       position: [pkgCoords[idx][0], 0, pkgCoords[idx][1]],
-      radius: 2.45,
+      radius: 2.6,
       promptLabel: `Inspect npm: ${pkg.name}`,
       title: `npm package · ${pkg.name}`,
       subtitle: pkg.installCommand,
@@ -361,23 +360,19 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       buildingId,
       payloadId: pkg.name,
     }));
-    return [
-      ...repoTargets,
-      ...pkgTargets,
-      {
-        id: 'github-hub-terminal',
-        kind: 'repo-terminal',
-        position: [0, 0, 0.2],
-        radius: 2.35,
-        promptLabel: 'Open GitHub Ecosystem',
-        title: 'GitHub · @amansharmacs1',
-        subtitle: 'All repositories & published npm packages',
-        accentColor: '#14b8a6',
-        buildingId,
-        payloadId: 'github-profile',
-      },
-      exitTarget,
-    ];
+    const repoTargets: InteractiveTarget[] = OPEN_SOURCE_REPOS.map((repo, idx) => ({
+      id: `repo-${repo.name}`,
+      kind: 'repo-terminal',
+      position: [repoCoords[idx][0], 0, repoCoords[idx][1]],
+      radius: 2.5,
+      promptLabel: `Inspect ${repo.name}`,
+      title: repo.name,
+      subtitle: `${repo.language} Repository`,
+      accentColor: '#10b981',
+      buildingId,
+      payloadId: repo.name,
+    }));
+    return [...pkgTargets, ...repoTargets, exitTarget];
   }
 
   if (buildingId === 'research-library') {
@@ -385,11 +380,11 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       {
         id: 'research-edulife-wall',
         kind: 'research-display',
-        position: [0, 0, -3.8],
+        position: [0, 0, -4.2],
         radius: 2.8,
-        promptLabel: 'Read EDULIFE Research',
-        title: 'EDULIFE — AI Voice Assistant',
-        subtitle: 'Applied AI Research & Technical Exploration',
+        promptLabel: 'Read EduLife Publication',
+        title: 'EduLife – AI Powered Voice Assistant',
+        subtitle: 'Research Publication · Chitkara University TMG',
         accentColor: '#ea580c',
         buildingId,
         payloadId: 'edulife-research',
@@ -397,11 +392,11 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       {
         id: 'research-reading-west',
         kind: 'research-display',
-        position: [-4.8, 0, -1.6],
-        radius: 2.45,
-        promptLabel: 'Inspect NLP & Speech Pipeline',
-        title: 'Speech & NLP Architecture',
-        subtitle: 'Python Voice Processing & Spline 3D UI',
+        position: [-4.6, 0, -0.6],
+        radius: 2.5,
+        promptLabel: 'Inspect Architecture Overview',
+        title: 'Speech & NLP Pipeline',
+        subtitle: 'Audio Capture to Intent Extraction',
         accentColor: '#d97706',
         buildingId,
         payloadId: 'edulife-research',
@@ -409,11 +404,11 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       {
         id: 'research-reading-east',
         kind: 'research-display',
-        position: [4.8, 0, -1.6],
-        radius: 2.45,
-        promptLabel: 'View Research Documentation',
-        title: 'Technical Documentation & Repo',
-        subtitle: 'EDULIFE Source & Capabilities',
+        position: [4.6, 0, -0.6],
+        radius: 2.5,
+        promptLabel: 'Open Full Publication & Repo',
+        title: 'Publication & Source Code',
+        subtitle: 'tmg.chitkara.edu.in & GitHub',
         accentColor: '#b45309',
         buildingId,
         payloadId: 'edulife-research',
@@ -427,11 +422,11 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       {
         id: 'campus-about-kiosk',
         kind: 'about-kiosk',
-        position: [-4.8, 0, -3.0],
+        position: [-5.0, 0, -3.4],
         radius: 2.5,
         promptLabel: 'Open About Me',
         title: 'About Aman Sharma',
-        subtitle: 'CSE Undergraduate & Full-Stack Developer',
+        subtitle: 'B.E. CSE · Chitkara University HP',
         accentColor: '#0d9488',
         buildingId,
         payloadId: 'about',
@@ -439,11 +434,11 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       {
         id: 'campus-education-wall',
         kind: 'education-wall',
-        position: [0, 0, -3.6],
+        position: [0, 0, -4.0],
         radius: 2.6,
         promptLabel: 'View Education & CGPA',
         title: 'Chitkara University, HP',
-        subtitle: 'B.E. CSE · CGPA 9.58 / 10',
+        subtitle: 'B.E. Computer Science Engineering · 9.58/10',
         accentColor: '#0f766e',
         buildingId,
         payloadId: 'education',
@@ -451,11 +446,11 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       {
         id: 'campus-leadership-board',
         kind: 'leadership-board',
-        position: [4.8, 0, -3.0],
+        position: [5.0, 0, -3.4],
         radius: 2.5,
-        promptLabel: 'View Journey & Leadership',
-        title: 'ISTE & Unstop Experience',
-        subtitle: 'Campus Leadership & Timeline',
+        promptLabel: 'View ISTE & Unstop Experience',
+        title: 'Experience & Leadership',
+        subtitle: 'ISTE President & Unstop Campus Ambassador',
         accentColor: '#14b8a6',
         buildingId,
         payloadId: 'experience',
@@ -464,12 +459,11 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
     ];
   }
 
-  // social-plaza
   const plazaShops = SOCIAL_LINKS.filter((s) =>
     ['github', 'linkedin', 'leetcode', 'email', 'resume'].includes(s.id)
   );
   const socialTargets: InteractiveTarget[] = plazaShops.map((shop, idx) => {
-    const [kx, kz] = SOCIAL_KIOSK_COORDS[idx] ?? [0, -3.2];
+    const [kx, kz] = SOCIAL_KIOSK_COORDS[idx] ?? [0, -3.4];
     return {
       id: `social-${shop.id}`,
       kind: 'social-shop',

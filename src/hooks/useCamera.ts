@@ -25,11 +25,17 @@ export function useCameraControls(
   const wasDragGestureRef = useRef(false);
 
   useEffect(() => {
-    const dom = document.getElementById('district-canvas-wrapper');
-    if (!dom || !enabled) return;
+    if (!enabled) {
+      dragOriginRef.current = null;
+      cameraStateRef.current.isDragging = false;
+      return;
+    }
+
+    const isInsideCanvas = (target: EventTarget | null): boolean =>
+      target instanceof Element && Boolean(target.closest('#district-canvas-wrapper'));
 
     const handlePointerDown = (e: PointerEvent) => {
-      // Ignore secondary touches if already dragging; allow left, right, or middle drag
+      if (!isInsideCanvas(e.target)) return;
       if (e.pointerType === 'touch' && !e.isPrimary) return;
       dragOriginRef.current = { x: e.clientX, y: e.clientY, moved: false };
       cameraStateRef.current.isDragging = false;
@@ -50,7 +56,7 @@ export function useCameraControls(
       if (dragOriginRef.current.moved) {
         cameraStateRef.current.yaw -= dx * 0.0055;
         cameraStateRef.current.pitch = Math.max(
-          0.36,
+          0.34,
           Math.min(1.02, cameraStateRef.current.pitch + dy * 0.004)
         );
         dragOriginRef.current.x = e.clientX;
@@ -64,29 +70,34 @@ export function useCameraControls(
     };
 
     const handleWheel = (e: WheelEvent) => {
+      if (!isInsideCanvas(e.target)) return;
       e.preventDefault();
       const next = cameraStateRef.current.distance + e.deltaY * 0.018;
       cameraStateRef.current.distance = Math.max(14, Math.min(44, next));
     };
 
     const handleContextMenu = (e: MouseEvent) => {
-      if (wasDragGestureRef.current) {
+      if (isInsideCanvas(e.target) && wasDragGestureRef.current) {
         e.preventDefault();
       }
     };
 
-    dom.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
-    dom.addEventListener('wheel', handleWheel, { passive: false });
-    dom.addEventListener('contextmenu', handleContextMenu);
+    window.addEventListener('pointercancel', handlePointerUp);
+    window.addEventListener('blur', handlePointerUp);
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    window.addEventListener('contextmenu', handleContextMenu);
 
     return () => {
-      dom.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
-      dom.removeEventListener('wheel', handleWheel);
-      dom.removeEventListener('contextmenu', handleContextMenu);
+      window.removeEventListener('pointercancel', handlePointerUp);
+      window.removeEventListener('blur', handlePointerUp);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('contextmenu', handleContextMenu);
     };
   }, [cameraStateRef, enabled]);
 

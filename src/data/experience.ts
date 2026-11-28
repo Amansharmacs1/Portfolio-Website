@@ -15,6 +15,7 @@ export interface ExperienceItem {
   type: 'Leadership' | 'Campus Program';
   description: string;
   responsibilities: string[];
+  image?: string;
 }
 
 export interface TimelineMilestone {
@@ -28,6 +29,7 @@ export interface OpenSourceRepo {
   name: string;
   description: string;
   language: string;
+  image?: string;
   url: string;
   highlights: string[];
 }
@@ -35,10 +37,11 @@ export interface OpenSourceRepo {
 export interface NpmPackageItem {
   name: string;
   installCommand: string;
+  image: string;
   description: string;
   features: string[];
   npmUrl: string;
-  githubUrl?: string;
+  githubUrl: string;
 }
 
 export interface ResearchProjectRecord {
@@ -47,11 +50,14 @@ export interface ResearchProjectRecord {
   subtitle: string;
   statusNote: string;
   author: string;
+  image: string;
+  projectImage: string;
   overview: string;
   problemStatement: string;
   proposedApproach: string;
   technologies: string[];
   capabilities: string[];
+  publicationUrl: string;
   repoUrl: string;
   portfolioUrl: string;
 }
@@ -59,12 +65,12 @@ export interface ResearchProjectRecord {
 export const EDUCATION: EducationRecord = {
   institution: 'Chitkara University',
   location: 'Himachal Pradesh, India',
-  degree: 'Bachelor of Engineering (B.E.)',
+  degree: 'B.E. Computer Science Engineering',
   branch: 'Computer Science & Engineering',
-  cgpa: '9.58 / 10',
+  cgpa: '9.58/10',
   highlights: [
-    'Focused on full-stack web engineering, data structures & algorithms, DBMS, and applied AI.',
-    'Active student chapter leader organizing campus hackathons, coding workshops, and speaker sessions.',
+    'Strong foundations in Data Structures & Algorithms, OOP, DBMS, Operating Systems, Computer Networks, and System Design.',
+    'Building scalable full-stack applications with Node.js, Express.js, MongoDB, React, Docker, and AWS.',
   ],
 };
 
@@ -72,84 +78,85 @@ export const EXPERIENCES: ExperienceItem[] = [
   {
     id: 'iste-president',
     role: 'President',
-    organization: 'ISTE Student Chapter — Chitkara University HP',
-    duration: 'Sep 2026 – Present',
+    organization: 'Chitkara University ISTE Student Chapter',
+    duration: 'Sep 2026 - Present',
     type: 'Leadership',
     description:
-      'Leading the Indian Society for Technical Education (ISTE) student chapter across strategy, team coordination, and flagship technical programming.',
+      'Leading the ISTE Student Chapter by managing the core team, organizing technical events, workshops, hackathons and expert talks, and fostering innovation, collaboration, leadership and professional growth.',
     responsibilities: [
-      'Directing the core committee and event operations across the academic year',
-      'Organizing technical workshops, coding competitions, hackathons, and expert talks',
-      'Mentoring junior coordinators and expanding student technical participation',
+      'Managing the core team and chapter strategy across the academic year',
+      'Organizing technical events, workshops, hackathons, and expert talks',
+      'Fostering innovation, collaboration, leadership, and professional growth',
     ],
+    image: '/portfolio/iste1.jpeg',
   },
   {
     id: 'iste-joint-sec',
     role: 'Joint Secretary',
-    organization: 'ISTE Student Chapter — Chitkara University HP',
-    duration: 'Aug 2025 – Sep 2026',
+    organization: 'Chitkara University ISTE Student Chapter',
+    duration: 'Aug 2025 - Sep 2026 · 1 yr 2 mos',
     type: 'Leadership',
     description:
-      'Coordinated chapter operations, technical events, and cross-team execution to cultivate peer learning and leadership.',
+      'Represented and coordinated student activities under ISTE, managing events and fostering technical & leadership growth among members.',
     responsibilities: [
-      'Coordinated student activities and multi-team event logistics',
-      'Supported workshop curation and speaker onboarding',
-      'Fostered technical skill-building across undergraduate cohorts',
+      'Coordinated student activities and multi-team event management',
+      'Built strong chapter engagement and technical peer learning',
     ],
   },
   {
     id: 'unstop-ca',
     role: 'Campus Ambassador',
     organization: 'Unstop',
-    duration: 'Jan 2026 – Jun 2026',
+    duration: 'Jan 2026 – June 2026',
     type: 'Campus Program',
     description:
-      'Represented Unstop on campus to connect students with national hackathons, case competitions, and career-building opportunities.',
+      'Represented Unstop on campus to connect students with national hackathons, competitions, and career opportunities.',
     responsibilities: [
-      'Promoted national hackathons and coding challenges across campus communities',
-      'Built student engagement and guided peers toward team competitions',
-      'Strengthened campus participation in technical and career events',
+      'Promoted hackathons and competitions',
+      'Built student communities',
+      'Increased participation in career opportunities',
     ],
+    image: '/portfolio/unstop1.jpeg',
   },
   {
     id: 'iste-core',
     role: 'Core Member',
-    organization: 'ISTE Student Chapter — Chitkara University HP',
-    duration: 'Nov 2024 – Aug 2025',
+    organization: 'Chitkara University ISTE Student Chapter',
+    duration: 'Nov 2024 - Aug 2025 · 10 mos',
     type: 'Leadership',
     description:
-      'Contributed to event execution, student outreach, and technical community initiatives during foundational chapter involvement.',
+      'Contributed to chapter events, outreach, and foundational student technical sessions.',
     responsibilities: [
-      'Assisted in organizing workshops and student technical sessions',
-      'Collaborated with chapter leads on campus outreach and logistics',
+      'Supported workshop delivery and campus student outreach',
+      'Collaborated with chapter leads on technical events',
     ],
   },
 ];
 
 export const JOURNEY_TIMELINE: TimelineMilestone[] = [
   {
-    period: 'Nov 2024',
-    title: 'Joined ISTE Student Chapter as Core Member',
+    period: 'Nov 2024 – Aug 2025',
+    title: 'Core Member — ISTE Student Chapter',
     subtitle: 'Chitkara University, Himachal Pradesh',
-    detail: 'Started contributing to technical community events and peer workshops.',
+    detail: 'Foundational chapter contributions to workshops and campus events.',
   },
   {
-    period: 'Aug 2025',
-    title: 'Appointed Joint Secretary, ISTE',
-    subtitle: 'Student Chapter Leadership',
-    detail: 'Stepped up to coordinate technical programming and student activities.',
+    period: 'Aug 2025 – Sep 2026',
+    title: 'Joint Secretary — ISTE Student Chapter',
+    subtitle: 'Team Building & Event Management',
+    detail: 'Coordinated student activities and fostered technical growth.',
   },
   {
-    period: 'Jan 2026 – Jun 2026',
-    title: 'Unstop Campus Ambassador',
-    subtitle: 'National Competitions & Community',
-    detail: 'Connected students with hackathons, coding contests, and career challenges.',
+    period: 'Jan 2026 – June 2026',
+    title: 'Campus Ambassador — Unstop',
+    subtitle: 'Competitions & Student Community',
+    detail: 'Promoted hackathons, competitions, and career opportunities.',
   },
   {
     period: 'Sep 2026 – Present',
-    title: 'President, ISTE Student Chapter',
+    title: 'President — ISTE Student Chapter',
     subtitle: 'Executive Chapter Leadership',
-    detail: 'Leading the core team while building full-stack, open-source, and AI products.',
+    detail: 'Leading the core team, hackathons, workshops, and expert talks.',
   },
 ];
 
@@ -157,26 +164,29 @@ export const OPEN_SOURCE_REPOS: OpenSourceRepo[] = [
   {
     name: 'AuditAi',
     description:
-      'AI-powered SaaS auditing and spend optimization platform built with the MERN stack and Google Gemini AI.',
+      'AI-powered spend optimization platform using Gemini AI and the MERN stack to analyze subscriptions and export PDF reports.',
     language: 'JavaScript',
-    url: 'https://github.com/amansharmacs1/AuditAi',
-    highlights: ['Gemini AI auditing', 'MERN architecture', 'PDF executive summaries'],
-  },
-  {
-    name: 'EDULIFE-ai-voice-assistant',
-    description:
-      'AI-powered voice and chatbot student productivity assistant featuring Python speech recognition, NLP, and a 3D Spline UI.',
-    language: 'Python / JavaScript',
-    url: 'https://github.com/amansharmacs1/EDULIFE-ai-voice-assistant',
-    highlights: ['Speech Recognition', 'NLP command routing', 'Spline 3D interface'],
+    image: '/portfolio/auditai.png',
+    url: 'https://github.com/Amansharmacs1/AuditAi',
+    highlights: ['Gemini AI auditing', 'Passwordless auth', 'PDF exports'],
   },
   {
     name: 'otpcraft',
     description:
-      'Zero-dependency JavaScript/Node.js library for cryptographically secure OTP generation, SHA-256 hashing, and timing-safe validation.',
+      'Modern, secure, and zero-dependency OTP toolkit for Node.js using native cryptography, timing-safe validation, and SHA-256 hashing.',
     language: 'JavaScript',
-    url: 'https://github.com/amansharmacs1/otpcraft',
-    highlights: ['Zero dependencies', 'Timing-safe verification', 'Published on npm'],
+    image: '/portfolio/otpcraft.png',
+    url: 'https://github.com/Amansharmacs1/otpcraft',
+    highlights: ['Zero Dependencies', 'Timing-Safe Validation', 'SHA-256 Hashing'],
+  },
+  {
+    name: 'validatorcraft',
+    description:
+      'Lightweight and robust open-source data validation utility for Node.js ensuring clean, typed, and secure input handling.',
+    language: 'JavaScript',
+    image: '/portfolio/validatorcraft-logo.jpg',
+    url: 'https://github.com/Amansharmacs1/validatorcraft',
+    highlights: ['Data Validation', 'Type Safety', 'Zero Dependencies'],
   },
 ];
 
@@ -184,58 +194,60 @@ export const NPM_PACKAGES: NpmPackageItem[] = [
   {
     name: 'otpcraft',
     installCommand: 'npm install otpcraft',
+    image: '/portfolio/otpcraft.png',
     description:
-      'Lightweight, zero-dependency JavaScript library for generating and validating One-Time Passwords (OTPs) with developer-friendly APIs.',
+      'A modern, secure, and zero-dependency OTP (One-Time Password) toolkit for Node.js. Features secure generation using native cryptography, timing-safe validation, timed tokens, and built-in SHA-256 hashing.',
     features: [
-      'Cryptographically secure random OTP generation',
-      'Timing-safe validation to mitigate timing attacks',
-      'SHA-256 hashing support & customizable OTP formats',
-      'Zero external runtime dependencies',
+      'Secure Random Generation',
+      'Timing-Safe Validation',
+      'Zero Dependencies',
+      'Custom Formatting',
+      'SHA-256 Hashing',
     ],
     npmUrl: 'https://www.npmjs.com/package/otpcraft',
-    githubUrl: 'https://github.com/amansharmacs1/otpcraft',
+    githubUrl: 'https://github.com/Amansharmacs1/otpcraft',
   },
   {
     name: 'validatorcraft',
     installCommand: 'npm install validatorcraft',
+    image: '/portfolio/validatorcraft-logo.jpg',
     description:
-      'Lightweight, zero-dependency JavaScript/Node.js utility library focused on clean data validation and type safety.',
+      'A lightweight and robust open-source data validation utility for Node.js, ensuring clean, typed, and secure input handling.',
     features: [
-      'Zero external dependencies for minimal bundle impact',
-      'Composable input validation helpers for JS/Node.js apps',
-      'Built for predictable type safety and backend request checks',
+      'Data Validation',
+      'Type Safety',
+      'Lightweight',
+      'Zero Dependencies',
     ],
     npmUrl: 'https://www.npmjs.com/package/validatorcraft',
+    githubUrl: 'https://github.com/Amansharmacs1/validatorcraft',
   },
 ];
 
 export const RESEARCH_PROJECTS: ResearchProjectRecord[] = [
   {
     id: 'edulife-research',
-    title: 'EDULIFE — AI-Powered Voice & Productivity Assistant',
-    subtitle: 'Applied AI Research & Technical System Exploration',
-    statusNote: 'Applied Research & Engineering Project (No formal journal DOI claimed)',
+    title: 'EduLife – AI Powered Voice Assistant',
+    subtitle: 'Research Publication · Chitkara University TMG (2025)',
+    statusNote: 'Published Research Summary — Bridging Health, Education & Well-Being through Conversational AI',
     author: 'Aman Sharma',
+    image: '/portfolio/publication.png',
+    projectImage: '/portfolio/edulife.png',
     overview:
-      'EDULIFE explores how conversational speech recognition, natural language intent mapping, and an approachable 3D visual interface can reduce friction in everyday student digital workflows and support healthier study habits.',
+      'Exploration of AI-driven voice interaction to streamline academic tasks, provide personalized health & well-being support, and improve student productivity.',
     problemStatement:
-      'Students regularly experience cognitive context-switching when jumping across browsers, media players, messaging apps, and study resources during focused sessions.',
+      'Students need unified conversational support for academic workflows alongside everyday health and well-being guidance without switching across fragmented tools.',
     proposedApproach:
-      'Combines a Python speech-recognition and NLP command pipeline with an interactive Spline 3D web interface so routine actions—such as web lookups, study media control, and quick messaging—can be triggered seamlessly by voice or chat.',
-    technologies: [
-      'Python',
-      'Speech Recognition',
-      'Natural Language Processing (NLP)',
-      'JavaScript',
-      'HTML / CSS',
-      'Spline 3D',
-    ],
+      'Integrates speech recognition models with NLP intent extraction pipelines and an interactive 3D Spline interface—progressing from audio capture to intent extraction and automated action execution.',
+    technologies: ['Python', 'Speech Recognition', 'NLP', 'AI/ML', 'Spline 3D', 'JavaScript'],
     capabilities: [
-      'Dual voice-command and text-chatbot interaction pipeline',
-      'Intent parsing to automate YouTube, Spotify, WhatsApp, web search, and camera actions',
-      'Engaging 3D visual assistant presence designed for student accessibility',
+      'Audio capture to NLP intent extraction and automated task execution',
+      'Routine automation for web searches, YouTube, Spotify, WhatsApp, and camera',
+      'Integrated health & well-being tools (calorie counter, BMI, exercise guidance)',
     ],
-    repoUrl: 'https://github.com/amansharmacs1/EDULIFE-ai-voice-assistant',
+    publicationUrl:
+      'https://tmg.chitkara.edu.in/2025/bridging-the-gap-a-unified-ai-assistant-for-health-education-and-well-being-through-conversational-ai-and-personalized-support/',
+    repoUrl: 'https://github.com/Amansharmacs1/EDULIFE-ai-voice-assistant',
     portfolioUrl: 'https://amansharma.space',
   },
 ];

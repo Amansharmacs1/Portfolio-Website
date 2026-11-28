@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ArchitecturalSign } from '../buildings/ArchitecturalSign';
@@ -7,6 +7,7 @@ interface CentralPlazaProps {
   onGroundClick: (x: number, z: number) => void;
   wasDragRef: React.MutableRefObject<boolean>;
   isMobile: boolean;
+  sprayCount?: number;
 }
 
 const BENCH_POSITIONS: Array<{ pos: [number, number, number]; rotY: number }> = [
@@ -23,7 +24,12 @@ const PLAZA_PLANTER_CORNERS: Array<{ pos: [number, number, number]; color: strin
   { pos: [4.2, 0, -10.2], color: '#fbbf24' },
 ];
 
-export function CentralPlaza({ onGroundClick, wasDragRef, isMobile }: CentralPlazaProps) {
+export function CentralPlaza({
+  onGroundClick,
+  wasDragRef,
+  isMobile,
+  sprayCount = 36,
+}: CentralPlazaProps) {
   const jetGroupRef = useRef<THREE.Group>(null);
   const rippleInnerRef = useRef<THREE.Mesh>(null);
   const rippleOuterRef = useRef<THREE.Mesh>(null);
@@ -51,7 +57,7 @@ export function CentralPlaza({ onGroundClick, wasDragRef, isMobile }: CentralPla
 
   // Lightweight animated fountain droplet spray geometry
   const sprayGeo = useMemo(() => {
-    const count = isMobile ? 18 : 36;
+    const count = Math.max(8, sprayCount);
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
@@ -63,7 +69,19 @@ export function CentralPlaza({ onGroundClick, wasDragRef, isMobile }: CentralPla
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     return geo;
-  }, [isMobile]);
+  }, [sprayCount]);
+
+  useEffect(() => {
+    return () => {
+      sprayGeo.dispose();
+    };
+  }, [sprayGeo]);
+
+  useEffect(() => {
+    return () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    };
+  }, [materials]);
 
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -242,7 +260,7 @@ export function CentralPlaza({ onGroundClick, wasDragRef, isMobile }: CentralPla
         </group>
 
         {/* Lightweight animated water droplet spray */}
-        <points ref={sprayRef} geometry={sprayGeo}>
+        <points ref={sprayRef} geometry={sprayGeo} frustumCulled={false}>
           <pointsMaterial
             color="#e0f2fe"
             size={0.11}
@@ -275,7 +293,7 @@ export function CentralPlaza({ onGroundClick, wasDragRef, isMobile }: CentralPla
           <primitive object={materials.metal} attach="material" />
         </mesh>
         <ArchitecturalSign
-          text="AMAN'S DEVELOPER DISTRICT"
+          text="AMAN'S VIRTUAL WORLD"
           subtitle="INTERACTIVE TECH MARKETPLACE"
           width={3.85}
           height={0.96}

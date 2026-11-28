@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Copy, ExternalLink, GitBranch, Package } from 'lucide-react';
 import { NPM_PACKAGES, OPEN_SOURCE_REPOS } from '../../data/experience';
 import { PERSONAL_PROFILE } from '../../data/socialLinks';
+import { SafeImage } from '../../components/ui/SafeImage';
 
 export function OpenSourceHubContent() {
   const [copiedPkg, setCopiedPkg] = useState<string | null>(null);
@@ -14,7 +15,7 @@ export function OpenSourceHubContent() {
         setCopiedPkg((prev) => (prev === pkgName ? null : prev));
       }, 2200);
     } catch {
-      // Fallback ignored gracefully if clipboard permissions are restricted
+      // Ignore clipboard restrictions gracefully
     }
   };
 
@@ -31,7 +32,7 @@ export function OpenSourceHubContent() {
             Open-Source Packages & Public Repositories
           </h3>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
-            Zero-dependency JavaScript utilities published on npm alongside full-stack and AI repositories maintained on GitHub.
+            Zero-dependency Node.js utilities published on npm alongside full-stack and AI repositories maintained on GitHub.
           </p>
         </div>
 
@@ -64,15 +65,27 @@ export function OpenSourceHubContent() {
                 className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-base sm:text-lg font-extrabold text-[#0f172a]">
-                      {pkg.name}
-                    </h4>
-                    <span className="font-mono-label text-[10px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      npm
-                    </span>
+                  <div className="flex items-center gap-3.5">
+                    <SafeImage
+                      src={pkg.image}
+                      alt={`${pkg.name} npm package logo`}
+                      fallbackLabel={pkg.name}
+                      className="w-14 h-14 rounded-xl object-contain bg-slate-50 border border-slate-200 p-1 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-base sm:text-lg font-extrabold text-[#0f172a]">
+                          {pkg.name}
+                        </h4>
+                        <span className="font-mono-label text-[10px] px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          npm
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#64748b]">Published Node.js Package</p>
+                    </div>
                   </div>
-                  <p className="text-xs sm:text-sm text-[#475569] mt-1.5 leading-relaxed">
+
+                  <p className="text-xs sm:text-sm text-[#475569] mt-3 leading-relaxed">
                     {pkg.description}
                   </p>
 
@@ -118,17 +131,15 @@ export function OpenSourceHubContent() {
                     View on npm
                     <ExternalLink className="w-3 h-3" />
                   </a>
-                  {pkg.githubUrl && (
-                    <a
-                      href={pkg.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f172a] text-xs font-semibold transition"
-                    >
-                      Source Code
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
+                  <a
+                    href={pkg.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0f172a] text-xs font-semibold transition"
+                  >
+                    Source Code
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
               </article>
             );
@@ -148,6 +159,16 @@ export function OpenSourceHubContent() {
               className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between"
             >
               <div>
+                {repo.image && (
+                  <div className="w-full h-28 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 mb-3">
+                    <SafeImage
+                      src={repo.image}
+                      alt={`${repo.name} repository preview`}
+                      fallbackLabel={repo.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <span className="font-mono-label text-xs font-bold text-[#0f172a] truncate">
                     {repo.name}

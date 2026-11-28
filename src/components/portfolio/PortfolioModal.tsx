@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, X } from 'lucide-react';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 interface PortfolioModalProps {
   isOpen: boolean;
@@ -21,8 +21,17 @@ export function PortfolioModal({
   onClose,
   children,
 }: PortfolioModalProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!isOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+
+    const focusTimer = window.setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 30);
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -30,7 +39,11 @@ export function PortfolioModal({
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKeyDown, true);
+      previousFocusRef.current?.focus?.();
+    };
   }, [isOpen, onClose]);
 
   return (
@@ -45,12 +58,14 @@ export function PortfolioModal({
           onClick={onClose}
         >
           <motion.section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="portfolio-modal-title"
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.98 }}
             transition={{ duration: 0.24, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
-            aria-label={title}
             className="relative w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl sm:rounded-3xl bg-[#f8fafc] border border-white/85 shadow-2xl overflow-hidden"
           >
             {/* Accent Header Bar */}
@@ -64,11 +79,14 @@ export function PortfolioModal({
                     className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: accentColor }}
                   />
-                  <span className="font-mono-label text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#64748b] truncate">
+                  <span className="font-mono-label text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#475569] truncate">
                     {category}
                   </span>
                 </div>
-                <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#0f172a] truncate mt-0.5">
+                <h2
+                  id="portfolio-modal-title"
+                  className="text-lg sm:text-2xl font-extrabold tracking-tight text-[#0f172a] truncate mt-0.5"
+                >
                   {title}
                 </h2>
                 <p className="text-xs sm:text-sm text-[#475569] truncate">{subtitle}</p>
@@ -76,20 +94,15 @@ export function PortfolioModal({
 
               <div className="flex items-center gap-2 shrink-0">
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   onClick={onClose}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#172030] hover:bg-[#0f172a] text-white text-xs font-semibold transition cursor-pointer"
+                  aria-label="Close modal and return to district"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-[#172030] hover:bg-[#0f172a] text-white text-xs font-semibold transition cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  Return to District
-                </button>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label="Close panel"
-                  className="sm:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#172030] transition cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
+                  <ArrowLeft className="w-3.5 h-3.5 hidden sm:inline" />
+                  <span className="hidden sm:inline">Return to District</span>
+                  <X className="w-4 h-4 sm:hidden" />
                 </button>
               </div>
             </div>

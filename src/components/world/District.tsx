@@ -1,5 +1,6 @@
 import { Canvas } from '@react-three/fiber';
-import { useMemo } from 'react';
+import { Layers, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { BuildingId } from '../../data/buildings';
 import { InteractionManager } from '../../features/interactions/InteractionManager';
@@ -10,6 +11,8 @@ import {
 import { InteriorScene } from '../../features/interiors/InteriorScene';
 import { getInteriorInteractiveTargets } from '../../features/interiors/interiorLayouts';
 import type { CameraRuntimeState, PlayerRuntimeState } from '../../types/district';
+import { setTextureAnisotropy } from '../../utils/portfolioTextures';
+import type { QualitySettings } from '../../utils/qualityProfile';
 import { Marketplace } from '../buildings/Marketplace';
 import { AmbientNPCs } from './AmbientNPCs';
 import { CameraController } from './CameraController';
@@ -33,7 +36,8 @@ interface DistrictProps {
   hasEntered: boolean;
   interactionEnabled: boolean;
   isOverview: boolean;
-  isMobile: boolean;
+  quality: QualitySettings;
+  isPageVisible: boolean;
   stepMovement: (delta: number) => void;
   onGroundClick: (x: number, z: number) => void;
   onBuildingHover: (id: BuildingId | null, clientX?: number, clientY?: number) => void;
@@ -41,6 +45,7 @@ interface DistrictProps {
   onNearestTargetChange: (target: InteractiveTarget | null) => void;
   onInteractTarget: (target: InteractiveTarget) => void;
   onExitInterior: () => void;
+  onOpenQuickView: () => void;
   onWorldReady: () => void;
 }
 
@@ -57,7 +62,8 @@ export function District({
   hasEntered,
   interactionEnabled,
   isOverview,
-  isMobile,
+  quality,
+  isPageVisible,
   stepMovement,
   onGroundClick,
   onBuildingHover,
@@ -65,8 +71,35 @@ export function District({
   onNearestTargetChange,
   onInteractTarget,
   onExitInterior,
+  onOpenQuickView,
   onWorldReady,
 }: DistrictProps) {
+  const [contextLost, setContextLost] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
+  const canvasElRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    setTextureAnisotropy(quality.anisotropy);
+  }, [quality.anisotropy]);
+
+  useEffect(() => {
+    const el = canvasElRef.current;
+    if (!el) return;
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      setContextLost(true);
+    };
+    const onRestored = () => {
+      setContextLost(false);
+    };
+    el.addEventListener('webglcontextlost', onLost);
+    el.addEventListener('webglcontextrestored', onRestored);
+    return () => {
+      el.removeEventListener('webglcontextlost', onLost);
+      el.removeEventListener('webglcontextrestored', onRestored);
+    };
+  }, [canvasKey]);
+
   const activeTargets = useMemo(() => {
     if (activeInteriorId) {
       return getInteriorInteractiveTargets(activeInteriorId);
@@ -74,19 +107,56 @@ export function District({
     return EXTERIOR_INTERACTIVE_TARGETS;
   }, [activeInteriorId]);
 
+  if (contextLost) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-[#e8edf3] p-6">
+        <div className="max-w-md w-full rounded-2xl bg-white border border-slate-200 shadow-lg p-6 text-center">
+          <h2 className="text-lg font-extrabold text-[#0f172a]">3D Graphics Context Paused</h2>
+          <p className="text-xs sm:text-sm text-[#475569] mt-1.5">
+            Your device temporarily paused WebGL rendering. Reload the 3D scene or open Quick View to browse Aman&apos;s portfolio immediately.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setContextLost(false);
+                setCanvasKey((k) => k + 1);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#172030] text-white text-xs font-semibold cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reload 3D District
+            </button>
+            <button
+              type="button"
+              onClick={onOpenQuickView}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-50 border border-teal-200 text-[#0f766e] text-xs font-semibold cursor-pointer"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              Open Quick View
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div id="district-canvas-wrapper" className="w-full h-full relative">
+    <div id="district-canvas-wrapper" className="w-full h-full relative touch-none">
       <Canvas
+        key={canvasKey}
         shadows
-        dpr={isMobile ? [1, 1.35] : [1, 1.75]}
+        dpr={quality.dpr}
+        frameloop={isPageVisible ? 'always' : 'demand'}
         camera={{ fov: 44, near: 0.5, far: 185, position: [6, 20, 38] }}
         gl={{
-          antialias: true,
-          powerPreference: 'high-performance',
+          antialias: quality.antialias,
+          powerPreference: quality.tier === 'performance' ? 'low-power' : 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.03,
         }}
-        onCreated={() => {
+        onCreated={({ gl }) => {
+          canvasElRef.current = gl.domElement;
           onWorldReady();
         }}
       >
@@ -95,23 +165,27 @@ export function District({
             buildingId={activeInteriorId}
             nearestTargetId={nearestTargetId}
             wasDragRef={wasDragRef}
-            isMobile={isMobile}
+            isMobile={!quality.fullInteriorProps}
             onFloorClick={onGroundClick}
             onInteractTarget={onInteractTarget}
             onExit={onExitInterior}
           />
         ) : (
           <>
-            <Lighting isMobile={isMobile} />
+            <Lighting shadowMapSize={quality.shadowMapSize} />
             <Roads onGroundClick={onGroundClick} wasDragRef={wasDragRef} />
             <CentralPlaza
               onGroundClick={onGroundClick}
               wasDragRef={wasDragRef}
-              isMobile={isMobile}
+              isMobile={quality.isMobile}
+              sprayCount={quality.fountainSprayCount}
             />
-            <Environment isMobile={isMobile} />
-            <DistrictProps isMobile={isMobile} />
-            <AmbientNPCs isMobile={isMobile} />
+            <Environment
+              cloudsEnabled={quality.cloudsEnabled}
+              motesCount={quality.motesCount}
+            />
+            <DistrictProps isMobile={quality.isMobile} />
+            <AmbientNPCs enabled={quality.npcsEnabled} />
 
             <Marketplace
               hoveredBuildingId={hoveredBuildingId}
@@ -149,3 +223,4 @@ export function District({
     </div>
   );
 }
+export default District;

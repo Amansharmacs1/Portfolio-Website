@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { PortfolioModal } from '../../components/portfolio/PortfolioModal';
+import { ErrorBoundary } from '../../components/ui/ErrorBoundary';
 import type { BuildingConfig } from '../../data/buildings';
 import type { InteractiveTarget } from '../interactions/InteractionRegistry';
 
@@ -53,41 +54,48 @@ export function BuildingContentModal({
       onClose={onClose}
     >
       {building && (
-        <Suspense
-          fallback={
-            <div className="py-12 text-center text-sm text-[#64748b]">
-              Loading exhibition experience...
-            </div>
-          }
+        <ErrorBoundary
+          key={building.id}
+          scope={building.name}
+          fallbackActionLabel="Close Panel"
+          onFallbackAction={onClose}
         >
-          {building.id === 'tech-store' && (
-            <TechStoreContent
-              key={focusedTarget?.payloadId ?? 'all'}
-              initialCategoryId={focusedTarget?.payloadId ?? null}
-            />
-          )}
-          {building.id === 'project-showroom' && (
-            <ProjectShowroomContent
-              key={focusedTarget?.payloadId ?? 'floor'}
-              initialProjectId={focusedTarget?.payloadId ?? null}
-            />
-          )}
-          {building.id === 'hall-of-fame' && (
-            <HallOfFameContent
-              key={`${hallTab}-${focusedTarget?.payloadId ?? 'default'}`}
-              initialTab={hallTab}
-              initialAchievementId={
-                focusedTarget?.kind === 'achievement-plaque'
-                  ? focusedTarget.payloadId ?? null
-                  : null
-              }
-            />
-          )}
-          {building.id === 'open-source-hub' && <OpenSourceHubContent />}
-          {building.id === 'research-library' && <ResearchLibraryContent />}
-          {building.id === 'campus-corner' && <CampusCornerContent />}
-          {building.id === 'social-plaza' && <SocialPlazaContent />}
-        </Suspense>
+          <Suspense
+            fallback={
+              <div className="py-12 text-center text-sm text-[#475569]">
+                Loading exhibition experience...
+              </div>
+            }
+          >
+            {building.id === 'tech-store' && (
+              <TechStoreContent
+                key={focusedTarget?.payloadId ?? 'all'}
+                initialCategoryId={focusedTarget?.payloadId ?? null}
+              />
+            )}
+            {building.id === 'project-showroom' && (
+              <ProjectShowroomContent
+                key={focusedTarget?.payloadId ?? 'floor'}
+                initialProjectId={focusedTarget?.payloadId ?? null}
+              />
+            )}
+            {building.id === 'hall-of-fame' && (
+              <HallOfFameContent
+                key={`${hallTab}-${focusedTarget?.payloadId ?? 'default'}`}
+                initialTab={hallTab}
+                initialAchievementId={
+                  focusedTarget?.kind === 'achievement-plaque'
+                    ? focusedTarget.payloadId ?? null
+                    : null
+                }
+              />
+            )}
+            {building.id === 'open-source-hub' && <OpenSourceHubContent />}
+            {building.id === 'research-library' && <ResearchLibraryContent />}
+            {building.id === 'campus-corner' && <CampusCornerContent />}
+            {building.id === 'social-plaza' && <SocialPlazaContent />}
+          </Suspense>
+        </ErrorBoundary>
       )}
     </PortfolioModal>
   );

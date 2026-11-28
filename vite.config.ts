@@ -4,4 +4,26 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    chunkSizeWarningLimit: 750,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/three/') || id.includes('/node_modules/@types/three/')) {
+            return 'vendor-three';
+          }
+          if (id.includes('/node_modules/@react-three/')) {
+            return 'vendor-r3f';
+          }
+          if (id.includes('/node_modules/framer-motion/')) {
+            return 'vendor-motion';
+          }
+          if (id.includes('/node_modules/lucide-react/')) {
+            return 'vendor-icons';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 });

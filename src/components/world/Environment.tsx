@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 interface EnvironmentProps {
-  isMobile: boolean;
+  cloudsEnabled?: boolean;
+  motesCount?: number;
 }
 
 type TreeVariant = 'oak' | 'cypress' | 'blossom' | 'birch';
@@ -131,7 +132,7 @@ const CLOUD_DATA: Array<{ pos: [number, number, number]; scale: number; speed: n
   { pos: [-28, 36, 18], scale: 1.3, speed: 0.4 },
 ];
 
-export function Environment({ isMobile }: EnvironmentProps) {
+export function Environment({ cloudsEnabled = true, motesCount = 55 }: EnvironmentProps) {
   // Tree variant instanced refs
   const oakTrunkRef = useRef<THREE.InstancedMesh>(null);
   const oakLowRef = useRef<THREE.InstancedMesh>(null);
@@ -231,21 +232,6 @@ export function Environment({ isMobile }: EnvironmentProps) {
       birchCanopyRef.current?.setMatrixAt(i, dummy.matrix);
     });
 
-    [
-      oakTrunkRef,
-      oakLowRef,
-      oakHighRef,
-      cypressTrunkRef,
-      cypressLowRef,
-      cypressHighRef,
-      blossomTrunkRef,
-      blossomCanopyRef,
-      birchTrunkRef,
-      birchCanopyRef,
-    ].forEach((r) => {
-      if (r.current) r.current.instanceMatrix.needsUpdate = true;
-    });
-
     // Bushes & flower clusters
     BUSH_LOCATIONS.forEach(([x, z, s], i) => {
       dummy.position.set(x, 0.42 * s, z);
@@ -259,8 +245,6 @@ export function Environment({ isMobile }: EnvironmentProps) {
       dummy.updateMatrix();
       flowerRef.current?.setMatrixAt(i, dummy.matrix);
     });
-    if (bushRef.current) bushRef.current.instanceMatrix.needsUpdate = true;
-    if (flowerRef.current) flowerRef.current.instanceMatrix.needsUpdate = true;
 
     // Low-poly grass tufts
     GRASS_TUFTS.forEach(([x, z, s], i) => {
@@ -270,7 +254,6 @@ export function Environment({ isMobile }: EnvironmentProps) {
       dummy.updateMatrix();
       grassRef.current?.setMatrixAt(i, dummy.matrix);
     });
-    if (grassRef.current) grassRef.current.instanceMatrix.needsUpdate = true;
 
     // Modern cantilevered streetlights + warm pavement light halo
     LAMP_LOCATIONS.forEach(({ x, z, rotY }, i) => {
@@ -296,10 +279,6 @@ export function Environment({ isMobile }: EnvironmentProps) {
       dummy.updateMatrix();
       lampPoolRef.current?.setMatrixAt(i, dummy.matrix);
     });
-    if (lampPostRef.current) lampPostRef.current.instanceMatrix.needsUpdate = true;
-    if (lampArmRef.current) lampArmRef.current.instanceMatrix.needsUpdate = true;
-    if (lampGlowRef.current) lampGlowRef.current.instanceMatrix.needsUpdate = true;
-    if (lampPoolRef.current) lampPoolRef.current.instanceMatrix.needsUpdate = true;
 
     // Bollards
     BOLLARD_LOCATIONS.forEach(([x, z], i) => {
@@ -309,11 +288,36 @@ export function Environment({ isMobile }: EnvironmentProps) {
       dummy.updateMatrix();
       bollardRef.current?.setMatrixAt(i, dummy.matrix);
     });
-    if (bollardRef.current) bollardRef.current.instanceMatrix.needsUpdate = true;
+
+    [
+      oakTrunkRef,
+      oakLowRef,
+      oakHighRef,
+      cypressTrunkRef,
+      cypressLowRef,
+      cypressHighRef,
+      blossomTrunkRef,
+      blossomCanopyRef,
+      birchTrunkRef,
+      birchCanopyRef,
+      bushRef,
+      flowerRef,
+      grassRef,
+      lampPostRef,
+      lampArmRef,
+      lampGlowRef,
+      lampPoolRef,
+      bollardRef,
+    ].forEach((r) => {
+      if (!r.current) return;
+      r.current.instanceMatrix.needsUpdate = true;
+      r.current.computeBoundingBox();
+      r.current.computeBoundingSphere();
+    });
   }, []);
 
   const moteGeometry = useMemo(() => {
-    const count = isMobile ? 24 : 55;
+    const count = Math.max(8, motesCount);
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 68;
@@ -323,7 +327,13 @@ export function Environment({ isMobile }: EnvironmentProps) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     return geo;
-  }, [isMobile]);
+  }, [motesCount]);
+
+  useEffect(() => {
+    return () => {
+      moteGeometry.dispose();
+    };
+  }, [moteGeometry]);
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -342,7 +352,12 @@ export function Environment({ isMobile }: EnvironmentProps) {
   return (
     <group>
       {/* 1. Broad Oak Trees */}
-      <instancedMesh ref={oakTrunkRef} args={[undefined, undefined, OAK_TREES.length]} castShadow>
+      <instancedMesh
+        ref={oakTrunkRef}
+        args={[undefined, undefined, OAK_TREES.length]}
+        castShadow
+        frustumCulled={false}
+      >
         <cylinderGeometry args={[0.16, 0.25, 1.8, 7]} />
         <meshStandardMaterial color="#7c5b43" roughness={0.9} />
       </instancedMesh>
@@ -351,11 +366,17 @@ export function Environment({ isMobile }: EnvironmentProps) {
         args={[undefined, undefined, OAK_TREES.length]}
         castShadow
         receiveShadow
+        frustumCulled={false}
       >
         <dodecahedronGeometry args={[1.25, 1]} />
         <meshStandardMaterial color="#4f8f66" roughness={0.82} />
       </instancedMesh>
-      <instancedMesh ref={oakHighRef} args={[undefined, undefined, OAK_TREES.length]} castShadow>
+      <instancedMesh
+        ref={oakHighRef}
+        args={[undefined, undefined, OAK_TREES.length]}
+        castShadow
+        frustumCulled={false}
+      >
         <dodecahedronGeometry args={[1.02, 1]} />
         <meshStandardMaterial color="#67a87c" roughness={0.78} />
       </instancedMesh>
@@ -365,6 +386,7 @@ export function Environment({ isMobile }: EnvironmentProps) {
         ref={cypressTrunkRef}
         args={[undefined, undefined, CYPRESS_TREES.length]}
         castShadow
+        frustumCulled={false}
       >
         <cylinderGeometry args={[0.13, 0.2, 1.5, 7]} />
         <meshStandardMaterial color="#6d4f3b" roughness={0.9} />
@@ -374,6 +396,7 @@ export function Environment({ isMobile }: EnvironmentProps) {
         args={[undefined, undefined, CYPRESS_TREES.length]}
         castShadow
         receiveShadow
+        frustumCulled={false}
       >
         <coneGeometry args={[1.05, 2.1, 7]} />
         <meshStandardMaterial color="#3c7a57" roughness={0.82} />
@@ -382,6 +405,7 @@ export function Environment({ isMobile }: EnvironmentProps) {
         ref={cypressHighRef}
         args={[undefined, undefined, CYPRESS_TREES.length]}
         castShadow
+        frustumCulled={false}
       >
         <coneGeometry args={[0.85, 1.85, 7]} />
         <meshStandardMaterial color="#4f916b" roughness={0.78} />
@@ -392,6 +416,7 @@ export function Environment({ isMobile }: EnvironmentProps) {
         ref={blossomTrunkRef}
         args={[undefined, undefined, BLOSSOM_TREES.length]}
         castShadow
+        frustumCulled={false}
       >
         <cylinderGeometry args={[0.14, 0.22, 1.75, 7]} />
         <meshStandardMaterial color="#735542" roughness={0.9} />
@@ -401,13 +426,19 @@ export function Environment({ isMobile }: EnvironmentProps) {
         args={[undefined, undefined, BLOSSOM_TREES.length]}
         castShadow
         receiveShadow
+        frustumCulled={false}
       >
         <dodecahedronGeometry args={[1.2, 1]} />
         <meshStandardMaterial color="#f5b8a4" roughness={0.78} />
       </instancedMesh>
 
       {/* 4. Pale Birch / Olive Trees */}
-      <instancedMesh ref={birchTrunkRef} args={[undefined, undefined, BIRCH_TREES.length]} castShadow>
+      <instancedMesh
+        ref={birchTrunkRef}
+        args={[undefined, undefined, BIRCH_TREES.length]}
+        castShadow
+        frustumCulled={false}
+      >
         <cylinderGeometry args={[0.12, 0.18, 1.9, 7]} />
         <meshStandardMaterial color="#e2ddd4" roughness={0.85} />
       </instancedMesh>
@@ -416,6 +447,7 @@ export function Environment({ isMobile }: EnvironmentProps) {
         args={[undefined, undefined, BIRCH_TREES.length]}
         castShadow
         receiveShadow
+        frustumCulled={false}
       >
         <dodecahedronGeometry args={[1.08, 1]} />
         <meshStandardMaterial color="#76b084" roughness={0.8} />
@@ -427,17 +459,26 @@ export function Environment({ isMobile }: EnvironmentProps) {
         args={[undefined, undefined, BUSH_LOCATIONS.length]}
         castShadow
         receiveShadow
+        frustumCulled={false}
       >
         <dodecahedronGeometry args={[0.65, 1]} />
         <meshStandardMaterial color="#5ca06f" roughness={0.85} />
       </instancedMesh>
-      <instancedMesh ref={flowerRef} args={[undefined, undefined, BUSH_LOCATIONS.length]}>
+      <instancedMesh
+        ref={flowerRef}
+        args={[undefined, undefined, BUSH_LOCATIONS.length]}
+        frustumCulled={false}
+      >
         <dodecahedronGeometry args={[0.35, 0]} />
         <meshStandardMaterial color="#fbbf24" roughness={0.6} />
       </instancedMesh>
 
       {/* Instanced Low-Poly Grass Tufts */}
-      <instancedMesh ref={grassRef} args={[undefined, undefined, GRASS_TUFTS.length]}>
+      <instancedMesh
+        ref={grassRef}
+        args={[undefined, undefined, GRASS_TUFTS.length]}
+        frustumCulled={false}
+      >
         <coneGeometry args={[0.32, 0.34, 5]} />
         <meshStandardMaterial color="#83b987" roughness={0.9} />
       </instancedMesh>
@@ -470,15 +511,24 @@ export function Environment({ isMobile }: EnvironmentProps) {
         ref={lampPostRef}
         args={[undefined, undefined, LAMP_LOCATIONS.length]}
         castShadow
+        frustumCulled={false}
       >
         <cylinderGeometry args={[0.065, 0.1, 3.7, 8]} />
         <meshStandardMaterial color="#1e293b" roughness={0.45} metalness={0.55} />
       </instancedMesh>
-      <instancedMesh ref={lampArmRef} args={[undefined, undefined, LAMP_LOCATIONS.length]}>
+      <instancedMesh
+        ref={lampArmRef}
+        args={[undefined, undefined, LAMP_LOCATIONS.length]}
+        frustumCulled={false}
+      >
         <boxGeometry args={[0.1, 0.09, 0.64]} />
         <meshStandardMaterial color="#1e293b" roughness={0.45} metalness={0.55} />
       </instancedMesh>
-      <instancedMesh ref={lampGlowRef} args={[undefined, undefined, LAMP_LOCATIONS.length]}>
+      <instancedMesh
+        ref={lampGlowRef}
+        args={[undefined, undefined, LAMP_LOCATIONS.length]}
+        frustumCulled={false}
+      >
         <sphereGeometry args={[0.18, 10, 10]} />
         <meshStandardMaterial
           color="#fef3c7"
@@ -487,7 +537,11 @@ export function Environment({ isMobile }: EnvironmentProps) {
           roughness={0.2}
         />
       </instancedMesh>
-      <instancedMesh ref={lampPoolRef} args={[undefined, undefined, LAMP_LOCATIONS.length]}>
+      <instancedMesh
+        ref={lampPoolRef}
+        args={[undefined, undefined, LAMP_LOCATIONS.length]}
+        frustumCulled={false}
+      >
         <circleGeometry args={[1.15, 16]} />
         <meshBasicMaterial color="#fef3c7" transparent opacity={0.14} depthWrite={false} />
       </instancedMesh>
@@ -497,6 +551,7 @@ export function Environment({ isMobile }: EnvironmentProps) {
         ref={bollardRef}
         args={[undefined, undefined, BOLLARD_LOCATIONS.length]}
         castShadow
+        frustumCulled={false}
       >
         <cylinderGeometry args={[0.12, 0.14, 0.84, 10]} />
         <meshStandardMaterial color="#334155" roughness={0.5} metalness={0.4} />
@@ -531,7 +586,7 @@ export function Environment({ isMobile }: EnvironmentProps) {
       </group>
 
       {/* Stylized Drifting Daytime Clouds */}
-      {!isMobile && (
+      {cloudsEnabled && (
         <group ref={cloudsRef}>
           {CLOUD_DATA.map((c, idx) => (
             <group key={idx} position={c.pos} scale={c.scale}>
@@ -553,7 +608,7 @@ export function Environment({ isMobile }: EnvironmentProps) {
       )}
 
       {/* Subtle sunlit breeze motes */}
-      <points ref={motesRef} geometry={moteGeometry}>
+      <points ref={motesRef} geometry={moteGeometry} frustumCulled={false}>
         <pointsMaterial
           color="#fffbeb"
           size={0.14}

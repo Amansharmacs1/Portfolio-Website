@@ -1,43 +1,76 @@
 import { MotionConfig } from 'framer-motion';
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type * as THREE from 'three';
 import { BuildingPreview } from './components/ui/BuildingPreview';
 import { BuildingTooltip } from './components/ui/BuildingTooltip';
 import { ControlsGuide } from './components/ui/ControlsGuide';
 import { DistrictHUD } from './components/ui/DistrictHUD';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { LandingOverlay } from './components/ui/LandingOverlay';
-import { LandmarkModal } from './components/ui/LandmarkModal';
-import { LoadingScreen } from './components/ui/LoadingScreen';
+import { LoadingScreen, type LoadingStage } from './components/ui/LoadingScreen';
 import { MiniMap } from './components/ui/MiniMap';
-import { OnboardingTutorial } from './components/ui/OnboardingTutorial';
-import { District } from './components/world/District';
 import { BUILDINGS, type BuildingConfig, type BuildingId } from './data/buildings';
-import { BuildingContentModal } from './features/buildings/BuildingContentModal';
 import type { InteractiveTarget } from './features/interactions/InteractionRegistry';
 import { InteractionPrompt } from './features/interactions/InteractionPrompt';
 import { useNearbyInteraction } from './features/interactions/useNearbyInteraction';
 import { INTERIOR_LAYOUTS } from './features/interiors/interiorLayouts';
-import { GuidedTour } from './features/tour/GuidedTour';
 import { TOUR_STOPS } from './features/tour/tourStops';
 import { useBuildingInteraction } from './hooks/useBuildingInteraction';
 import { createInitialCameraState, useCameraControls } from './hooks/useCamera';
+import { usePageVisibility } from './hooks/usePageVisibility';
 import { createInitialPlayerState, usePlayerMovement } from './hooks/usePlayerMovement';
+import {
+  detectMobileViewport,
+  detectQualityTier,
+  getQualitySettings,
+} from './utils/qualityProfile';
 
+const District = lazy(() =>
+  import('./components/world/District').then((m) => ({ default: m.District }))
+);
 const QuickViewModal = lazy(() =>
   import('./components/portfolio/QuickViewModal').then((m) => ({ default: m.QuickViewModal }))
+);
+const BuildingContentModal = lazy(() =>
+  import('./features/buildings/BuildingContentModal').then((m) => ({
+    default: m.BuildingContentModal,
+  }))
+);
+const LandmarkModal = lazy(() =>
+  import('./components/ui/LandmarkModal').then((m) => ({ default: m.LandmarkModal }))
+);
+const OnboardingTutorial = lazy(() =>
+  import('./components/ui/OnboardingTutorial').then((m) => ({ default: m.OnboardingTutorial }))
+);
+const GuidedTour = lazy(() =>
+  import('./features/tour/GuidedTour').then((m) => ({ default: m.GuidedTour }))
 );
 
 const TUTORIAL_STORAGE_KEY = 'district_tutorial_dismissed';
 
-function detectMobileViewport(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
+function checkWebGLSupport(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext('webgl2') ||
+          canvas.getContext('webgl') ||
+          canvas.getContext('experimental-webgl'))
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function App() {
   const [isMobile, setIsMobile] = useState<boolean>(detectMobileViewport);
+  const [qualityTier] = useState(detectQualityTier);
+  const webglSupported = useMemo(checkWebGLSupport, []);
+  const isPageVisible = usePageVisibility();
+
   const [isLoading, setIsLoading] = useState(true);
-  const [loadProgress, setLoadProgress] = useState(18);
+  const [loadingStage, setLoadingStage] = useState<LoadingStage>('initializing');
   const [hasEntered, setHasEntered] = useState(false);
   const [isOverview, setIsOverview] = useState(false);
 
@@ -60,6 +93,13 @@ export function App() {
   const cameraStateRef = useRef(createInitialCameraState(detectMobileViewport()));
   const playerGroupRef = useRef<THREE.Group | null>(null);
   const savedExteriorPoseRef = useRef<{ x: number; z: number; rotationY: number } | null>(null);
+  const transitionTimerRef = useRef<number | null>(null);
+  const loadTimerRef = useRef<number | null>(null);
+
+  const quality = useMemo(
+    () => getQualitySettings(qualityTier, isMobile),
+    [qualityTier, isMobile]
+  );
 
   useEffect(() => {
     const onResize = () => setIsMobile(detectMobileViewport());
@@ -68,24 +108,17 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!isLoading) return;
-    const interval = window.setInterval(() => {
-      setLoadProgress((prev) => (prev < 88 ? prev + 11 : prev));
-    }, 110);
-    const fallback = window.setTimeout(() => {
-      setLoadProgress(100);
-      setIsLoading(false);
-    }, 1600);
-
+    setLoadingStage('webgl');
     return () => {
-      window.clearInterval(interval);
-      window.clearTimeout(fallback);
+      if (transitionTimerRef.current !== null) window.clearTimeout(transitionTimerRef.current);
+      if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);
     };
-  }, [isLoading]);
+  }, []);
 
   const handleWorldReady = useCallback(() => {
-    setLoadProgress(100);
-    window.setTimeout(() => setIsLoading(false), 260);
+    setLoadingStage('ready');
+    if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);
+    loadTimerRef.current = window.setTimeout(() => setIsLoading(false), 220);
   }, []);
 
   const isOverlayModalOpen =
@@ -130,11 +163,11 @@ export function App() {
 
   const enterBuildingInterior = useCallback(
     (buildingId: BuildingId) => {
+      if (sceneTransitioning) return;
       const building = BUILDINGS.find((b) => b.id === buildingId);
       const layout = INTERIOR_LAYOUTS[buildingId];
       if (!building || !layout) return;
 
-      // Save exterior entry spot so exiting always restores cleanly
       savedExteriorPoseRef.current = {
         x: building.entryPoint[0],
         z: building.entryPoint[1],
@@ -148,19 +181,23 @@ export function App() {
       setNearestTarget(null);
       setSceneTransitioning(true);
 
-      window.setTimeout(() => {
+      if (transitionTimerRef.current !== null) {
+        window.clearTimeout(transitionTimerRef.current);
+      }
+      transitionTimerRef.current = window.setTimeout(() => {
         setActiveInteriorId(buildingId);
         teleportPlayer(layout.spawn[0], layout.spawn[1], Math.PI);
         cameraStateRef.current.yaw = 0.16;
         cameraStateRef.current.pitch = 0.56;
         setSceneTransitioning(false);
+        transitionTimerRef.current = null;
       }, 170);
     },
-    [clearSelection, teleportPlayer, triggerCharacterAction]
+    [clearSelection, sceneTransitioning, teleportPlayer, triggerCharacterAction]
   );
 
   const exitBuildingInterior = useCallback(() => {
-    if (!activeInteriorId) return;
+    if (!activeInteriorId || sceneTransitioning) return;
     const fallbackBuilding = BUILDINGS.find((b) => b.id === activeInteriorId);
     const restore = savedExteriorPoseRef.current ?? {
       x: fallbackBuilding?.entryPoint[0] ?? 0,
@@ -173,17 +210,22 @@ export function App() {
     setNearestTarget(null);
     setSceneTransitioning(true);
 
-    window.setTimeout(() => {
+    if (transitionTimerRef.current !== null) {
+      window.clearTimeout(transitionTimerRef.current);
+    }
+    transitionTimerRef.current = window.setTimeout(() => {
       setActiveInteriorId(null);
       teleportPlayer(restore.x, restore.z, restore.rotationY);
       cameraStateRef.current.yaw = 0.22;
       cameraStateRef.current.pitch = isMobile ? 0.68 : 0.62;
       setSceneTransitioning(false);
+      transitionTimerRef.current = null;
     }, 170);
-  }, [activeInteriorId, isMobile, teleportPlayer]);
+  }, [activeInteriorId, isMobile, sceneTransitioning, teleportPlayer]);
 
   const handleInteractTarget = useCallback(
     (target: InteractiveTarget) => {
+      if (sceneTransitioning) return;
       if (target.kind === 'building-entry' && target.buildingId) {
         enterBuildingInterior(target.buildingId);
         return;
@@ -207,7 +249,13 @@ export function App() {
         setModalBuilding(b);
       }
     },
-    [activeInteriorId, enterBuildingInterior, exitBuildingInterior, triggerCharacterAction]
+    [
+      activeInteriorId,
+      enterBuildingInterior,
+      exitBuildingInterior,
+      sceneTransitioning,
+      triggerCharacterAction,
+    ]
   );
 
   useNearbyInteraction({
@@ -347,6 +395,13 @@ export function App() {
     }
   }, []);
 
+  const handleOpenQuickViewFromLoading = useCallback(() => {
+    setIsLoading(false);
+    setHasEntered(true);
+    setShowTutorial(false);
+    setIsQuickViewOpen(true);
+  }, []);
+
   const activeInteriorBuilding = activeInteriorId
     ? BUILDINGS.find((b) => b.id === activeInteriorId) ?? null
     : null;
@@ -357,38 +412,66 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <main className="relative w-full h-full overflow-hidden bg-[#dbe7f3]">
-        <District
-          playerStateRef={playerStateRef}
-          playerGroupRef={playerGroupRef}
-          cameraStateRef={cameraStateRef}
-          wasDragRef={wasDragGestureRef}
-          hoveredBuildingId={hoveredId}
-          selectedBuildingId={selectedId}
-          activeInteriorId={activeInteriorId}
-          nearestTargetId={nearestTarget?.id ?? null}
-          focusedExhibitPos={focusedExhibitPos}
-          hasEntered={hasEntered}
-          interactionEnabled={hasEntered && !isOverlayModalOpen && !sceneTransitioning}
-          isOverview={isOverview}
-          isMobile={isMobile}
-          stepMovement={stepMovement}
-          onGroundClick={handleGroundClick}
-          onBuildingHover={handleBuildingHover}
-          onBuildingSelect={handleSelectBuilding}
-          onNearestTargetChange={setNearestTarget}
-          onInteractTarget={handleInteractTarget}
-          onExitInterior={exitBuildingInterior}
-          onWorldReady={handleWorldReady}
-        />
+        <ErrorBoundary
+          scope="Aman's Virtual World"
+          fallbackActionLabel={activeInteriorId ? 'Exit to District' : 'Reload 3D World'}
+          onFallbackAction={() => {
+            if (activeInteriorId) {
+              setActiveInteriorId(null);
+              setSceneTransitioning(false);
+            }
+          }}
+          onQuickView={() => {
+            setIsLoading(false);
+            setHasEntered(true);
+            setIsQuickViewOpen(true);
+          }}
+        >
+          {webglSupported && (
+            <Suspense fallback={null}>
+              <District
+                playerStateRef={playerStateRef}
+                playerGroupRef={playerGroupRef}
+                cameraStateRef={cameraStateRef}
+                wasDragRef={wasDragGestureRef}
+                hoveredBuildingId={hoveredId}
+                selectedBuildingId={selectedId}
+                activeInteriorId={activeInteriorId}
+                nearestTargetId={nearestTarget?.id ?? null}
+                focusedExhibitPos={focusedExhibitPos}
+                hasEntered={hasEntered}
+                interactionEnabled={hasEntered && !isOverlayModalOpen && !sceneTransitioning}
+                isOverview={isOverview}
+                quality={quality}
+                isPageVisible={isPageVisible}
+                stepMovement={stepMovement}
+                onGroundClick={handleGroundClick}
+                onBuildingHover={handleBuildingHover}
+                onBuildingSelect={handleSelectBuilding}
+                onNearestTargetChange={setNearestTarget}
+                onInteractTarget={handleInteractTarget}
+                onExitInterior={exitBuildingInterior}
+                onOpenQuickView={() => setIsQuickViewOpen(true)}
+                onWorldReady={handleWorldReady}
+              />
+            </Suspense>
+          )}
+        </ErrorBoundary>
 
         {/* Smooth Doorway Transition Curtain */}
         <div
+          aria-hidden="true"
           className={`fixed inset-0 z-35 pointer-events-none bg-[#e8edf3] transition-opacity duration-200 ${
             sceneTransitioning ? 'opacity-90' : 'opacity-0'
           }`}
         />
 
-        <LoadingScreen visible={isLoading} progress={loadProgress} />
+        <LoadingScreen
+          visible={isLoading}
+          stage={loadingStage}
+          webglSupported={webglSupported}
+          onOpenQuickView={handleOpenQuickViewFromLoading}
+        />
 
         <LandingOverlay
           visible={!isLoading && !hasEntered}
@@ -422,25 +505,29 @@ export function App() {
               onResetView={handleResetView}
             />
 
-            <OnboardingTutorial
-              visible={showTutorial && !isTourActive && !isOverlayModalOpen && !activeInteriorId}
-              isMobile={isMobile}
-              onDismiss={handleDismissTutorial}
-              onOpenQuickView={() => setIsQuickViewOpen(true)}
-            />
+            <Suspense fallback={null}>
+              <OnboardingTutorial
+                visible={showTutorial && !isTourActive && !isOverlayModalOpen && !activeInteriorId}
+                isMobile={isMobile}
+                onDismiss={handleDismissTutorial}
+                onOpenQuickView={() => setIsQuickViewOpen(true)}
+              />
+            </Suspense>
 
-            <GuidedTour
-              isActive={isTourActive && !isOverlayModalOpen && !activeInteriorId}
-              stepIndex={tourStepIndex}
-              isPaused={isTourPaused}
-              onStepChange={applyTourStop}
-              onTogglePause={() => setIsTourPaused((p) => !p)}
-              onEnterBuilding={(id) => enterBuildingInterior(id)}
-              onExitTour={() => {
-                setIsTourActive(false);
-                clearSelection();
-              }}
-            />
+            <Suspense fallback={null}>
+              <GuidedTour
+                isActive={isTourActive && !isOverlayModalOpen && !activeInteriorId}
+                stepIndex={tourStepIndex}
+                isPaused={isTourPaused}
+                onStepChange={applyTourStop}
+                onTogglePause={() => setIsTourPaused((p) => !p)}
+                onEnterBuilding={(id) => enterBuildingInterior(id)}
+                onExitTour={() => {
+                  setIsTourActive(false);
+                  clearSelection();
+                }}
+              />
+            </Suspense>
 
             <BuildingTooltip
               building={hoveredBuilding}
@@ -495,28 +582,38 @@ export function App() {
               onExitInterior={exitBuildingInterior}
             />
 
-            <BuildingContentModal
-              building={modalBuilding}
-              focusedTarget={focusedTarget}
-              onClose={() => {
-                setModalBuilding(null);
-                setFocusedTarget(null);
-              }}
-            />
-
-            <LandmarkModal
-              landmarkId={activeLandmarkId}
-              onClose={() => setActiveLandmarkId(null)}
-              onStartTour={handleStartTour}
-              onOpenQuickView={() => setIsQuickViewOpen(true)}
-            />
-
             <Suspense fallback={null}>
-              <QuickViewModal
-                isOpen={isQuickViewOpen}
-                onClose={() => setIsQuickViewOpen(false)}
+              <BuildingContentModal
+                building={modalBuilding}
+                focusedTarget={focusedTarget}
+                onClose={() => {
+                  setModalBuilding(null);
+                  setFocusedTarget(null);
+                }}
               />
             </Suspense>
+
+            <Suspense fallback={null}>
+              <LandmarkModal
+                landmarkId={activeLandmarkId}
+                onClose={() => setActiveLandmarkId(null)}
+                onStartTour={handleStartTour}
+                onOpenQuickView={() => setIsQuickViewOpen(true)}
+              />
+            </Suspense>
+
+            <ErrorBoundary
+              scope="Quick View"
+              fallbackActionLabel="Close Quick View"
+              onFallbackAction={() => setIsQuickViewOpen(false)}
+            >
+              <Suspense fallback={null}>
+                <QuickViewModal
+                  isOpen={isQuickViewOpen}
+                  onClose={() => setIsQuickViewOpen(false)}
+                />
+              </Suspense>
+            </ErrorBoundary>
           </>
         )}
       </main>
