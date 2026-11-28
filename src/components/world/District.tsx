@@ -1,10 +1,12 @@
 import { Canvas } from '@react-three/fiber';
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { BuildingId } from '../../data/buildings';
 import type { CameraRuntimeState, PlayerRuntimeState } from '../../types/district';
 import { Marketplace } from '../buildings/Marketplace';
+import { AmbientNPCs } from './AmbientNPCs';
 import { CameraController } from './CameraController';
 import { CentralPlaza } from './CentralPlaza';
+import { DistrictProps } from './DistrictProps';
 import { Environment } from './Environment';
 import { Lighting } from './Lighting';
 import { Player } from './Player';
@@ -48,8 +50,13 @@ export function District({
       <Canvas
         shadows
         dpr={isMobile ? [1, 1.35] : [1, 1.75]}
-        camera={{ fov: 44, near: 0.5, far: 180, position: [6, 20, 38] }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        camera={{ fov: 44, near: 0.5, far: 185, position: [6, 20, 38] }}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.03,
+        }}
         onCreated={() => {
           onWorldReady();
         }}
@@ -57,8 +64,14 @@ export function District({
         <Lighting isMobile={isMobile} />
 
         <Roads onGroundClick={onGroundClick} wasDragRef={wasDragRef} />
-        <CentralPlaza onGroundClick={onGroundClick} wasDragRef={wasDragRef} />
+        <CentralPlaza
+          onGroundClick={onGroundClick}
+          wasDragRef={wasDragRef}
+          isMobile={isMobile}
+        />
         <Environment isMobile={isMobile} />
+        <DistrictProps isMobile={isMobile} />
+        <AmbientNPCs isMobile={isMobile} />
 
         <Marketplace
           hoveredBuildingId={hoveredBuildingId}

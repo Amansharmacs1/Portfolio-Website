@@ -47,6 +47,20 @@ export const PROP_CIRCLE_COLLIDERS: CircleCollider[] = [
   { id: 'tree-e-mid', x: 15.5, z: -1.5, radius: 0.9 },
   { id: 'tree-s-w', x: -6.5, z: 21, radius: 0.9 },
   { id: 'tree-s-e', x: 6.5, z: 21, radius: 0.9 },
+  // District props (bike racks, signpost, totem, café seating, waste bins)
+  { id: 'bike-rack-n', x: -5.6, z: -18.8, radius: 0.9 },
+  { id: 'bike-rack-sw', x: -9.2, z: 27.2, radius: 0.9 },
+  { id: 'bike-rack-se', x: 6.8, z: 25.8, radius: 0.9 },
+  { id: 'signpost-plaza', x: 4.1, z: 12.2, radius: 0.5 },
+  { id: 'totem-entrance', x: -4.2, z: 32.5, radius: 1.1 },
+  { id: 'cafe-1', x: 10.2, z: 24.2, radius: 0.95 },
+  { id: 'cafe-2', x: 12.4, z: 22.0, radius: 0.95 },
+  { id: 'bin-1', x: -3.4, z: 14.5, radius: 0.35 },
+  { id: 'bin-2', x: 3.4, z: 24.5, radius: 0.35 },
+  { id: 'bin-3', x: -11.2, z: -5.2, radius: 0.35 },
+  { id: 'bin-4', x: 11.2, z: -5.2, radius: 0.35 },
+  { id: 'bin-5', x: -8.6, z: 23.2, radius: 0.35 },
+  { id: 'bin-6', x: 8.6, z: 23.2, radius: 0.35 },
 ];
 
 export const PLAYER_RADIUS = 0.62;

@@ -19,6 +19,11 @@ export function SocialPlaza({ config, isHighlighted }: SubBuildingProps) {
         <boxGeometry args={[15.2, 0.28, 6.2]} />
         <meshStandardMaterial color="#e2e8f0" roughness={0.82} />
       </mesh>
+      {/* Front decorative sidewalk border strip */}
+      <mesh position={[0, 0.285, 3.05]} receiveShadow>
+        <boxGeometry args={[15.0, 0.02, 0.36]} />
+        <meshStandardMaterial color="#94a3b8" roughness={0.78} />
+      </mesh>
 
       {/* Five distinct boutique storefronts arranged in a street row */}
       {SOCIAL_SHOPS.map((shop, idx) => {
@@ -35,7 +40,15 @@ export function SocialPlaza({ config, isHighlighted }: SubBuildingProps) {
         );
       })}
 
-      {/* Overhead street district header sign */}
+      {/* Overhead street district header sign + twin support stanchions */}
+      <mesh position={[-2.3, 4.65, 1.9]} castShadow>
+        <boxGeometry args={[0.14, 0.9, 0.14]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.5} roughness={0.4} />
+      </mesh>
+      <mesh position={[2.3, 4.65, 1.9]} castShadow>
+        <boxGeometry args={[0.14, 0.9, 0.14]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.5} roughness={0.4} />
+      </mesh>
       <ArchitecturalSign
         text={config.signText}
         subtitle="CONNECT & LINKS STREET"
@@ -43,8 +56,8 @@ export function SocialPlaza({ config, isHighlighted }: SubBuildingProps) {
         height={1.0}
         bgColor="#0f172a"
         accentColor="#38bdf8"
-        position={[0, 5.15, 1.9]}
-        emissiveIntensity={isHighlighted ? 0.65 : 0.32}
+        position={[0, 5.18, 1.9]}
+        emissiveIntensity={isHighlighted ? 0.68 : 0.34}
       />
     </group>
   );

@@ -1,4 +1,10 @@
 import type { BuildingConfig } from '../../data/buildings';
+import {
+  EntrancePlanter,
+  EntrancePortal,
+  RooftopUtility,
+  WindowBay,
+} from './ArchitecturalDetails';
 import { ArchitecturalSign } from './ArchitecturalSign';
 
 interface SubBuildingProps {
@@ -7,11 +13,11 @@ interface SubBuildingProps {
 }
 
 export function OpenSourceHub({ config, isHighlighted }: SubBuildingProps) {
-  const glow = isHighlighted ? 0.95 : 0.45;
+  const glow = isHighlighted ? 0.98 : 0.48;
 
   return (
     <group>
-      {/* Innovation terrace plinth */}
+      {/* Innovation terrace plinth & steps */}
       <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
         <boxGeometry args={[12.8, 0.4, 8.2]} />
         <meshStandardMaterial color="#e2e8f0" roughness={0.75} />
@@ -27,22 +33,21 @@ export function OpenSourceHub({ config, isHighlighted }: SubBuildingProps) {
         <meshStandardMaterial color="#f5f3ec" roughness={0.72} />
       </mesh>
 
-      {/* Upper offset studio box */}
+      {/* Upper offset dark-slate studio box + panoramic window */}
       <mesh position={[1.4, 5.5, -0.3]} castShadow receiveShadow>
         <boxGeometry args={[8.4, 1.9, 6.2]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.55} />
+        <meshStandardMaterial color="#1e293b" roughness={0.52} metalness={0.2} />
       </mesh>
-      <mesh position={[1.4, 5.5, 2.82]}>
-        <planeGeometry args={[6.8, 1.1]} />
-        <meshStandardMaterial
-          color="#a7f3d0"
-          emissive="#10b981"
-          emissiveIntensity={isHighlighted ? 0.5 : 0.24}
-          transparent
-          opacity={0.62}
-          roughness={0.15}
-        />
-      </mesh>
+      <WindowBay
+        width={6.8}
+        height={1.12}
+        position={[1.4, 5.5, 2.82]}
+        tintColor="#a7f3d0"
+        emissiveColor="#10b981"
+        emissiveIntensity={isHighlighted ? 0.5 : 0.24}
+        mullions={3}
+        frameColor="#0f766e"
+      />
 
       {/* Visible collaborative interior studio */}
       <mesh position={[0, 0.44, 1.75]} receiveShadow>
@@ -54,64 +59,85 @@ export function OpenSourceHub({ config, isHighlighted }: SubBuildingProps) {
         <meshStandardMaterial
           color="#d1fae5"
           emissive="#10b981"
-          emissiveIntensity={isHighlighted ? 0.35 : 0.18}
+          emissiveIntensity={isHighlighted ? 0.36 : 0.18}
           roughness={0.5}
         />
       </mesh>
-      {/* Empty studio worktables visible inside */}
-      {[-2.8, 2.8].map((x, idx) => (
-        <mesh key={idx} position={[x, 0.92, 2.05]} castShadow>
-          <boxGeometry args={[2.0, 0.12, 1.0]} />
-          <meshStandardMaterial color="#cbd5e1" roughness={0.45} />
-        </mesh>
+
+      {/* Collaborative studio worktables + dual miniature monitors inside */}
+      {[-2.9, 2.9].map((x, idx) => (
+        <group key={idx} position={[x, 0.48, 2.05]}>
+          <mesh position={[0, 0.44, 0]} castShadow>
+            <boxGeometry args={[2.1, 0.1, 1.05]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.45} />
+          </mesh>
+          <mesh position={[-0.5, 0.18, 0]}>
+            <boxGeometry args={[0.1, 0.4, 0.85]} />
+            <meshStandardMaterial color="#334155" roughness={0.5} />
+          </mesh>
+          <mesh position={[0.5, 0.18, 0]}>
+            <boxGeometry args={[0.1, 0.4, 0.85]} />
+            <meshStandardMaterial color="#334155" roughness={0.5} />
+          </mesh>
+          {/* Collaborative monitor pair */}
+          {[-0.48, 0.48].map((mx, j) => (
+            <mesh key={j} position={[mx, 0.72, 0]}>
+              <boxGeometry args={[0.52, 0.34, 0.06]} />
+              <meshStandardMaterial
+                color="#34d399"
+                emissive="#10b981"
+                emissiveIntensity={glow * 0.75}
+              />
+            </mesh>
+          ))}
+        </group>
       ))}
 
-      {/* Faceted Glass Curtain Wall */}
-      <mesh position={[-3.3, 2.55, 3.55]}>
-        <planeGeometry args={[3.9, 3.9]} />
-        <meshStandardMaterial
-          color="#a7f3d0"
-          emissive="#10b981"
-          emissiveIntensity={isHighlighted ? 0.32 : 0.12}
-          transparent
-          opacity={0.42}
-          roughness={0.12}
-        />
-      </mesh>
-      <mesh position={[3.3, 2.55, 3.55]}>
-        <planeGeometry args={[3.9, 3.9]} />
-        <meshStandardMaterial
-          color="#a7f3d0"
-          emissive="#10b981"
-          emissiveIntensity={isHighlighted ? 0.32 : 0.12}
-          transparent
-          opacity={0.42}
-          roughness={0.12}
-        />
-      </mesh>
+      {/* Framed Faceted Glass Curtain Walls */}
+      <WindowBay
+        width={3.9}
+        height={3.8}
+        position={[-3.3, 2.5, 3.55]}
+        tintColor="#a7f3d0"
+        emissiveColor="#10b981"
+        emissiveIntensity={isHighlighted ? 0.34 : 0.14}
+        mullions={1}
+        frameColor="#0f766e"
+      />
+      <WindowBay
+        width={3.9}
+        height={3.8}
+        position={[3.3, 2.5, 3.55]}
+        tintColor="#a7f3d0"
+        emissiveColor="#10b981"
+        emissiveIntensity={isHighlighted ? 0.34 : 0.14}
+        mullions={1}
+        frameColor="#0f766e"
+      />
 
       {/* Geometric diagonal structural mullions */}
       {[-4.2, -1.8, 1.8, 4.2].map((x, idx) => (
         <mesh
           key={idx}
-          position={[x, 2.55, 3.62]}
+          position={[x, 2.55, 3.65]}
           rotation={[0, 0, idx % 2 === 0 ? 0.14 : -0.14]}
           castShadow
         >
           <boxGeometry args={[0.16, 4.2, 0.22]} />
-          <meshStandardMaterial color="#0f766e" roughness={0.45} metalness={0.4} />
+          <meshStandardMaterial color="#0f766e" roughness={0.42} metalness={0.45} />
         </mesh>
       ))}
 
-      {/* Glass entrance portal */}
-      <mesh position={[0, 1.95, 3.58]}>
-        <boxGeometry args={[2.3, 3.1, 0.14]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.4} metalness={0.45} />
-      </mesh>
-      <mesh position={[0, 1.9, 3.66]}>
-        <planeGeometry args={[1.85, 2.65]} />
-        <meshStandardMaterial color="#ecfdf5" transparent opacity={0.58} roughness={0.1} />
-      </mesh>
+      {/* Glass entrance portal + planters */}
+      <EntrancePortal
+        position={[0, 0.4, 3.58]}
+        width={2.35}
+        height={3.1}
+        accentColor="#10b981"
+        isHighlighted={isHighlighted}
+      />
+      <EntrancePlanter position={[-3.3, 0.4, 4.15]} flowerColor="#34d399" scale={0.85} />
+      <EntrancePlanter position={[3.3, 0.4, 4.15]} flowerColor="#34d399" scale={0.85} />
 
       {/* Green-teal illuminated roof ring */}
       <mesh position={[0, 4.95, 0.2]} castShadow>
@@ -120,22 +146,20 @@ export function OpenSourceHub({ config, isHighlighted }: SubBuildingProps) {
       </mesh>
       <mesh position={[0, 4.82, 4.12]}>
         <boxGeometry args={[12.3, 0.1, 0.1]} />
-        <meshStandardMaterial
-          color="#34d399"
-          emissive="#10b981"
-          emissiveIntensity={glow * 1.3}
-        />
+        <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={glow * 1.3} />
       </mesh>
 
-      {/* Geometric rooftop node sculpture (left terrace) */}
-      <mesh position={[-4.2, 5.75, 1.5]} castShadow>
-        <octahedronGeometry args={[0.62, 0]} />
+      {/* Rooftop green garden planters + node sculpture + utility */}
+      <EntrancePlanter position={[-4.8, 5.1, -1.2]} flowerColor="#34d399" scale={0.9} />
+      <RooftopUtility position={[3.2, 6.45, -1.6]} accentColor="#10b981" />
+      <mesh position={[-4.2, 5.8, 1.5]} castShadow>
+        <octahedronGeometry args={[0.65, 0]} />
         <meshStandardMaterial
           color="#10b981"
           emissive="#059669"
-          emissiveIntensity={glow * 0.7}
-          roughness={0.25}
-          metalness={0.4}
+          emissiveIntensity={glow * 0.78}
+          roughness={0.22}
+          metalness={0.45}
         />
       </mesh>
 
@@ -147,7 +171,7 @@ export function OpenSourceHub({ config, isHighlighted }: SubBuildingProps) {
         bgColor="#0f172a"
         accentColor="#10b981"
         position={[0, 4.2, 3.92]}
-        emissiveIntensity={isHighlighted ? 0.6 : 0.3}
+        emissiveIntensity={isHighlighted ? 0.65 : 0.32}
       />
     </group>
   );

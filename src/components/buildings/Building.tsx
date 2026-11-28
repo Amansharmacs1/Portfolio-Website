@@ -67,10 +67,20 @@ export function Building({
       onPointerOut={handlePointerOut}
       onClick={handleClick}
     >
-      {/* Sidewalk apron under building */}
-      <mesh position={[0, 0.04, 0.45]} receiveShadow>
-        <boxGeometry args={[hw * 2 + 1.4, 0.08, hd * 2 + 2.2]} />
-        <meshStandardMaterial color="#cfd7e2" roughness={0.85} />
+      {/* Subtle grounded ambient contact shadow under building */}
+      <mesh position={[0, 0.004, 0.45]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[hw * 2 + 2.0, hd * 2 + 2.8]} />
+        <meshBasicMaterial color="#0f172a" transparent opacity={0.1} depthWrite={false} />
+      </mesh>
+
+      {/* Sidewalk apron + outer stone curb under building */}
+      <mesh position={[0, 0.02, 0.45]} receiveShadow>
+        <boxGeometry args={[hw * 2 + 1.6, 0.04, hd * 2 + 2.4]} />
+        <meshStandardMaterial color="#b3bfce" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 0.045, 0.45]} receiveShadow>
+        <boxGeometry args={[hw * 2 + 1.35, 0.05, hd * 2 + 2.15]} />
+        <meshStandardMaterial color="#d4dce6" roughness={0.84} />
       </mesh>
 
       {/* Hover / Selection glowing footprint outline */}

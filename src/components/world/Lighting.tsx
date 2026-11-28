@@ -7,21 +7,21 @@ export function Lighting({ isMobile }: LightingProps) {
 
   return (
     <>
-      {/* Soft sky and atmospheric depth */}
-      <color attach="background" args={['#dbe7f3']} />
-      <fog attach="fog" args={['#dbe7f3', 68, 138]} />
+      {/* Soft afternoon sky and atmospheric depth */}
+      <color attach="background" args={['#dce8f5']} />
+      <fog attach="fog" args={['#dce8f5', 70, 145]} />
 
-      {/* Warm daytime sky-to-stone bounce */}
-      <hemisphereLight args={['#f0f7ff', '#e4d8c8', 0.95]} />
+      {/* Warm afternoon sky-to-stone bounce */}
+      <hemisphereLight args={['#f3f8ff', '#e4d5c3', 1.0]} />
 
-      {/* Soft ambient fill so interiors and shadows never look pitch black */}
-      <ambientLight intensity={0.35} color="#fff7ed" />
+      {/* Soft ambient fill so architectural recesses never turn muddy */}
+      <ambientLight intensity={0.34} color="#fff7ed" />
 
-      {/* Main warm golden-daytime sunlight with crisp soft shadows */}
+      {/* Main sunny afternoon directional light with refined shadow normalBias */}
       <directionalLight
         position={[32, 46, 28]}
-        intensity={1.75}
-        color="#fff4e0"
+        intensity={1.82}
+        color="#fff3dc"
         castShadow
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}
@@ -31,11 +31,12 @@ export function Lighting({ isMobile }: LightingProps) {
         shadow-camera-right={48}
         shadow-camera-top={48}
         shadow-camera-bottom={-48}
-        shadow-bias={-0.0005}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.025}
       />
 
-      {/* Cool sky rim fill from opposite angle for architectural definition */}
-      <directionalLight position={[-28, 22, -24]} intensity={0.42} color="#bfdbfe" />
+      {/* Cool sky rim fill from opposite angle for clean silhouette separation */}
+      <directionalLight position={[-28, 22, -24]} intensity={0.46} color="#bfdbfe" />
     </>
   );
 }

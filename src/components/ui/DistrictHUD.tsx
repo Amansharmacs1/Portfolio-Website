@@ -50,7 +50,7 @@ export function DistrictHUD({
         <button
           type="button"
           onClick={onResetView}
-          className="pointer-events-auto inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#f8fafc]/90 hover:bg-white backdrop-blur-md border border-white/80 shadow-sm text-left transition cursor-pointer"
+          className="pointer-events-auto inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#f8fafc]/92 hover:bg-white hover:shadow-md backdrop-blur-md border border-white/85 shadow-sm text-left transition cursor-pointer"
         >
           <span className="w-2.5 h-2.5 rounded-sm bg-gradient-to-tr from-[#0d9488] to-[#3b82f6] shrink-0" />
           <span className="text-[11px] sm:text-xs font-extrabold tracking-[0.12em] uppercase text-[#0f172a] truncate max-w-[165px] sm:max-w-none">

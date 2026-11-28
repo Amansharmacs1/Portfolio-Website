@@ -67,15 +67,18 @@ export function MiniMap({
           <span>Map</span>
         </button>
       ) : (
-        <div className="rounded-2xl bg-[#f8fafc]/90 backdrop-blur-xl border border-white/85 shadow-xl p-2.5 w-[176px] sm:w-[212px]">
+        <div className="rounded-2xl bg-[#f8fafc]/92 backdrop-blur-xl border border-white/85 shadow-xl p-2.5 w-[176px] sm:w-[216px]">
           <div className="flex items-center justify-between px-1 pb-1.5">
-            <span className="font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#475569]">
-              District Map
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0d9488]" />
+              <span className="font-mono-label text-[10px] font-semibold uppercase tracking-[0.14em] text-[#334155]">
+                District Map
+              </span>
+            </div>
             <button
               type="button"
               onClick={() => setCollapsed(true)}
-              className="p-1 rounded-lg hover:bg-slate-200/70 text-[#64748b] cursor-pointer"
+              className="p-1 rounded-lg hover:bg-slate-200/70 text-[#64748b] transition cursor-pointer"
               aria-label="Collapse minimap"
             >
               <Minimize2 className="w-3 h-3" />
@@ -84,7 +87,7 @@ export function MiniMap({
 
           <svg
             viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
-            className="w-full h-auto rounded-xl bg-[#d9e5d6] border border-slate-300/60"
+            className="w-full h-auto rounded-xl bg-[#d9e5d6] border border-slate-300/70 shadow-inner"
           >
             {/* District boundaries */}
             <rect
@@ -99,8 +102,13 @@ export function MiniMap({
               strokeDasharray="3 3"
             />
 
+            {/* North Compass Indicator */}
+            <text x={MAP_WIDTH - 21} y="23" textAnchor="middle" fontSize="8" fontWeight="800" fill="#475569">
+              N
+            </text>
+
             {/* Primary roads */}
-            <g stroke="#e2e8f0" strokeWidth="6" strokeLinecap="round">
+            <g stroke="#e6ebf2" strokeWidth="6" strokeLinecap="round">
               <line x1={plazaCenter.mx} y1="34" x2={plazaCenter.mx} y2="165" />
               <line x1={plazaCenter.mx} y1={plazaCenter.my} x2="46" y2="62" />
               <line x1={plazaCenter.mx} y1={plazaCenter.my} x2="146" y2="62" />
@@ -114,18 +122,26 @@ export function MiniMap({
             <circle
               cx={plazaCenter.mx}
               cy={plazaCenter.my}
-              r="21"
+              r="22"
               fill="#ede9e1"
-              stroke="#94a3b8"
+              stroke="#64748b"
               strokeWidth="1"
             />
-            <circle cx={plazaCenter.mx} cy={plazaCenter.my} r="5.5" fill="#38bdf8" />
+            <circle
+              cx={plazaCenter.mx}
+              cy={plazaCenter.my}
+              r="14"
+              fill="none"
+              stroke="#94a3b8"
+              strokeWidth="0.7"
+            />
+            <circle cx={plazaCenter.mx} cy={plazaCenter.my} r="5.5" fill="#38bdf8" stroke="#0284c7" strokeWidth="0.8" />
 
             {/* Buildings */}
             {BUILDINGS.map((b) => {
               const { mx, my } = worldToMap(b.position[0], b.position[2]);
               const isSelected = selectedBuildingId === b.id;
-              const w = Math.max(18, b.colliderHalfExtents[0] * 2.8);
+              const w = Math.max(19, b.colliderHalfExtents[0] * 2.8);
               const h = Math.max(13, b.colliderHalfExtents[1] * 2.6);
               const rotDeg = (-b.rotationY * 180) / Math.PI;
 
@@ -136,6 +152,20 @@ export function MiniMap({
                   onClick={() => onSelectBuilding(b.id)}
                   className="cursor-pointer"
                 >
+                  {isSelected && (
+                    <rect
+                      x={-w / 2 - 3}
+                      y={-h / 2 - 3}
+                      width={w + 6}
+                      height={h + 6}
+                      rx="5"
+                      transform={`rotate(${rotDeg})`}
+                      fill="none"
+                      stroke={b.accentColor}
+                      strokeWidth="1.4"
+                      opacity="0.65"
+                    />
+                  )}
                   <rect
                     x={-w / 2}
                     y={-h / 2}
@@ -149,10 +179,10 @@ export function MiniMap({
                   />
                   <text
                     x="0"
-                    y="3"
+                    y="2.8"
                     textAnchor="middle"
                     fontSize="7.5"
-                    fontWeight="700"
+                    fontWeight="800"
                     fill={isSelected ? '#ffffff' : '#172030'}
                   >
                     {b.mapLabel}
