@@ -19,8 +19,7 @@ export const PERSONAL_PROFILE = {
     'I am a Computer Science undergraduate with strong foundations in Data Structures & Algorithms, OOP, DBMS, Operating Systems, Computer Networks, and System Design fundamentals. Experienced in building scalable applications using Node.js, Express.js, MongoDB, React, and cloud deployment technologies. Passionate about backend engineering, distributed systems, API design, and performance optimization.',
   email: 'amansharmacs11@gmail.com',
   portfolioUrl:
-    (import.meta.env.VITE_CLASSIC_PORTFOLIO_URL as string | undefined) ||
-    'https://amansharma.space',
+    (import.meta.env.VITE_CLASSIC_PORTFOLIO_URL as string | undefined) || '/classic/',
   githubHandle: 'amansharmacs1',
   resumePdfUrl: '/portfolio/Aman_Sharma_Resume.pdf',
 };

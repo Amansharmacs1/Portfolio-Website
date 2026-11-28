@@ -86,7 +86,9 @@ export function QuickViewModal({ isOpen, onClose }: QuickViewModalProps) {
                   Aman Sharma — Original Portfolio
                 </h2>
                 <div className="font-mono-label text-[10px] text-teal-300 truncate">
-                  {PERSONAL_PROFILE.portfolioUrl}
+                  {PERSONAL_PROFILE.portfolioUrl.startsWith('http')
+                    ? PERSONAL_PROFILE.portfolioUrl
+                    : 'amansharma.space/classic'}
                 </div>
               </div>
             </div>
@@ -148,11 +150,11 @@ export function QuickViewModal({ isOpen, onClose }: QuickViewModalProps) {
                 <div className="w-8 h-8 rounded-full border-2 border-[#0d9488] border-t-transparent animate-spin mb-3" />
                 <p className="text-sm font-semibold">
                   {slowNotice
-                    ? 'Still waiting for amansharma.space to respond...'
-                    : 'Loading amansharma.space...'}
+                    ? 'Still waiting for classic portfolio view...'
+                    : 'Loading original portfolio...'}
                 </p>
                 <p className="text-xs text-slate-600 mt-1 max-w-md">
-                  If your network blocks external sites or embeds, you can open the live site or Resume PDF directly in a new tab.
+                  You can also open the original portfolio page or Resume PDF in a dedicated browser tab.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <a
@@ -161,7 +163,7 @@ export function QuickViewModal({ isOpen, onClose }: QuickViewModalProps) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#172030] text-white text-xs font-semibold"
                   >
-                    Open {PERSONAL_PROFILE.portfolioUrl}
+                    Open Original Portfolio
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <a
