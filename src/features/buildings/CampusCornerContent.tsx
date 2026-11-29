@@ -14,7 +14,7 @@ export function CampusCornerContent() {
             src={PERSONAL_PROFILE.profileImageUrl}
             alt="Aman Sharma portrait"
             fallbackLabel="Aman Sharma"
-            className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover object-[center_35%] border border-slate-200 shadow-sm shrink-0"
+            className="w-24 sm:w-28 h-auto max-h-48 rounded-2xl object-contain bg-slate-50 border border-slate-200 shadow-sm shrink-0"
           />
           <div>
             <span className="font-mono-label text-[10px] uppercase tracking-wider text-[#0f766e]">
@@ -66,12 +66,12 @@ export function CampusCornerContent() {
               className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm"
             >
               {exp.image && (
-                <div className="w-full h-36 rounded-xl overflow-hidden border border-slate-200 mb-3 bg-slate-100">
+                <div className="w-full h-44 rounded-xl overflow-hidden border border-slate-200 mb-3 bg-slate-50 p-1.5 flex items-center justify-center">
                   <SafeImage
                     src={exp.image}
                     alt={`${exp.role} at ${exp.organization}`}
                     fallbackLabel={exp.organization}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 </div>
               )}

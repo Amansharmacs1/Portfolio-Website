@@ -1,12 +1,23 @@
+import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 
 const loader = new THREE.TextureLoader();
 const imageTextureCache = new Map<string, THREE.Texture>();
+const imageAspectCache = new Map<string, number>();
+const aspectListeners = new Map<string, Set<(aspect: number) => void>>();
 const plaqueTextureCache = new Map<string, THREE.CanvasTexture>();
 let preferredAnisotropy = 4;
 
 export function setTextureAnisotropy(anisotropy: number) {
   preferredAnisotropy = Math.max(1, Math.min(8, anisotropy));
+}
+
+function notifyAspectListeners(path: string, aspect: number) {
+  imageAspectCache.set(path, aspect);
+  const listeners = aspectListeners.get(path);
+  if (listeners) {
+    listeners.forEach((cb) => cb(aspect));
+  }
 }
 
 function drawFallbackScreen(canvas: HTMLCanvasElement, label: string) {
@@ -31,7 +42,7 @@ function drawFallbackScreen(canvas: HTMLCanvasElement, label: string) {
 
 /**
  * Loads and caches real portfolio images from /portfolio/* for 3D exhibition screens,
- * applying a clean CanvasTexture fallback if any image fails to load.
+ * recording natural aspect ratios and falling back cleanly if an asset fails to load.
  */
 export function getPortfolioTexture(path: string): THREE.Texture {
   const cached = imageTextureCache.get(path);
@@ -43,6 +54,12 @@ export function getPortfolioTexture(path: string): THREE.Texture {
       loaded.colorSpace = THREE.SRGBColorSpace;
       loaded.anisotropy = preferredAnisotropy;
       loaded.needsUpdate = true;
+      const img = loaded.image as { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number } | undefined;
+      const w = img?.naturalWidth || img?.width || 0;
+      const h = img?.naturalHeight || img?.height || 0;
+      if (w > 0 && h > 0) {
+        notifyAspectListeners(path, w / h);
+      }
     },
     undefined,
     () => {
@@ -55,6 +72,7 @@ export function getPortfolioTexture(path: string): THREE.Texture {
       (tex as unknown as { image: HTMLCanvasElement }).image = canvas;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
+      notifyAspectListeners(path, 512 / 320);
     }
   );
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -66,52 +84,125 @@ export function getPortfolioTexture(path: string): THREE.Texture {
 }
 
 /**
- * Generates clean, editorial museum/gallery nameplates (light ivory or deep slate)
- * integrated onto architectural walls and furniture bezels.
+ * React hook returning the cached texture and its natural width/height aspect ratio
+ * so 3D frames always render images in their true unstretched proportions.
+ */
+export function usePortfolioTexture(path?: string): {
+  texture: THREE.Texture | null;
+  aspect: number | null;
+} {
+  const [aspect, setAspect] = useState<number | null>(() =>
+    path ? imageAspectCache.get(path) ?? null : null
+  );
+
+  const texture = path ? getPortfolioTexture(path) : null;
+
+  useEffect(() => {
+    if (!path) {
+      setAspect(null);
+      return;
+    }
+
+    const existing = imageAspectCache.get(path);
+    if (existing) {
+      setAspect(existing);
+      return;
+    }
+
+    // Check if image element already finished decoding synchronously
+    const cachedTex = imageTextureCache.get(path);
+    const img = cachedTex?.image as
+      | { naturalWidth?: number; naturalHeight?: number; width?: number; height?: number }
+      | undefined;
+    const w = img?.naturalWidth || img?.width || 0;
+    const h = img?.naturalHeight || img?.height || 0;
+    if (w > 0 && h > 0) {
+      const ratio = w / h;
+      imageAspectCache.set(path, ratio);
+      setAspect(ratio);
+      return;
+    }
+
+    let set = aspectListeners.get(path);
+    if (!set) {
+      set = new Set();
+      aspectListeners.set(path, set);
+    }
+    const listener = (ratio: number) => setAspect(ratio);
+    set.add(listener);
+
+    return () => {
+      set?.delete(listener);
+    };
+  }, [path]);
+
+  return { texture, aspect };
+}
+
+/**
+ * Generates clean, unstretched editorial nameplates and display cards whose pixel
+ * dimensions strictly match the target 3D plane's aspect ratio (targetWidth / targetHeight).
  */
 export function getPlaqueTexture(
   title: string,
   subtitle: string | undefined,
   accentColor: string,
-  variant: 'light' | 'dark' = 'light'
+  variant: 'light' | 'dark' = 'light',
+  targetWidth: number = 4,
+  targetHeight: number = 1
 ): THREE.CanvasTexture {
-  const key = `${title}|${subtitle ?? ''}|${accentColor}|${variant}`;
+  const aspect = Math.max(0.5, targetWidth / Math.max(0.1, targetHeight));
+  const key = `${title}|${subtitle ?? ''}|${accentColor}|${variant}|${aspect.toFixed(2)}`;
   const cached = plaqueTextureCache.get(key);
   if (cached) return cached;
 
   const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 192;
+  canvas.width = 1024;
+  canvas.height = Math.max(128, Math.round(1024 / aspect));
   const ctx = canvas.getContext('2d')!;
 
+  const h = canvas.height;
+  const w = canvas.width;
+
   ctx.fillStyle = variant === 'light' ? '#f8fafc' : '#172030';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, w, h);
 
   ctx.strokeStyle = variant === 'light' ? '#cbd5e1' : 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
+  ctx.lineWidth = Math.max(4, Math.round(h * 0.025));
+  const bw = ctx.lineWidth / 2;
+  ctx.strokeRect(bw, bw, w - ctx.lineWidth, h - ctx.lineWidth);
 
-  // Left accent bar
+  // Left accent bar scaled cleanly to canvas height
+  const padY = Math.round(h * 0.14);
+  const padX = Math.round(h * 0.12) + 12;
   ctx.fillStyle = accentColor;
-  ctx.fillRect(16, 22, 10, canvas.height - 44);
+  ctx.fillRect(padX, padY, 12, h - padY * 2);
 
+  const textX = padX + 32;
+  const maxTextWidth = w - textX - 32;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
 
-  let fontSize = subtitle ? 44 : 52;
+  let fontSize = Math.round(subtitle ? h * 0.24 : h * 0.34);
+  fontSize = Math.min(72, Math.max(24, fontSize));
   ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", "Inter", system-ui, sans-serif`;
-  while (ctx.measureText(title).width > canvas.width - 72 && fontSize > 24) {
+  while (ctx.measureText(title).width > maxTextWidth && fontSize > 20) {
     fontSize -= 2;
     ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", "Inter", system-ui, sans-serif`;
   }
 
   ctx.fillStyle = variant === 'light' ? '#0f172a' : '#f8fafc';
-  ctx.fillText(title, 44, subtitle ? 72 : 96);
+  ctx.fillText(title, textX, subtitle ? h * 0.38 : h * 0.5);
 
   if (subtitle) {
+    let subSize = Math.min(42, Math.max(18, Math.round(h * 0.14)));
+    ctx.font = `500 ${subSize}px "Inter", system-ui, sans-serif`;
+    while (ctx.measureText(subtitle).width > maxTextWidth && subSize > 14) {
+      subSize -= 2;
+      ctx.font = `500 ${subSize}px "Inter", system-ui, sans-serif`;
+    }
     ctx.fillStyle = variant === 'light' ? '#475569' : '#cbd5e1';
-    ctx.font = `500 26px "Inter", system-ui, sans-serif`;
-    ctx.fillText(subtitle, 44, 130);
+    ctx.fillText(subtitle, textX, h * 0.68);
   }
 
   const texture = new THREE.CanvasTexture(canvas);

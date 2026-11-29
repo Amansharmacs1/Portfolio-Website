@@ -41,18 +41,18 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
           )}
         </div>
 
-        {/* Real Project Screenshot */}
+        {/* Real Project Screenshot (natural uncropped aspect ratio) */}
         <button
           type="button"
           onClick={() => onSelect(project)}
           aria-label={`Inspect ${project.name} project details`}
-          className="block w-full aspect-video rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 mb-3.5 cursor-pointer text-left"
+          className="block w-full aspect-video rounded-xl overflow-hidden bg-slate-50 border border-slate-200/80 p-1.5 mb-3.5 cursor-pointer text-left"
         >
           <SafeImage
             src={project.image}
             alt={`${project.name} application preview`}
             fallbackLabel={project.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            className="w-full h-full object-contain group-hover:scale-[1.02] transition-transform duration-300"
           />
         </button>
 

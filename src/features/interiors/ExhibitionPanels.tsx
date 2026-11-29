@@ -1,5 +1,85 @@
 import { useMemo } from 'react';
-import { getPlaqueTexture, getPortfolioTexture } from '../../utils/portfolioTextures';
+import { getPlaqueTexture, usePortfolioTexture } from '../../utils/portfolioTextures';
+
+interface FittedScreenDisplayProps {
+  maxWidth: number;
+  maxHeight: number;
+  imagePath?: string;
+  fallbackTitle: string;
+  fallbackSubtitle?: string;
+  accentColor: string;
+  isHighlighted?: boolean;
+  zOffset?: number;
+}
+
+/**
+ * Renders either an image in its exact natural width/height ratio (contain-fit
+ * inside the bezel, never stretched or cropped) or an aspect-matched text display.
+ */
+function FittedScreenDisplay({
+  maxWidth,
+  maxHeight,
+  imagePath,
+  fallbackTitle,
+  fallbackSubtitle,
+  accentColor,
+  isHighlighted = false,
+  zOffset = 0,
+}: FittedScreenDisplayProps) {
+  const { texture: imageTexture, aspect } = usePortfolioTexture(imagePath);
+
+  const fallbackTexture = useMemo(
+    () =>
+      getPlaqueTexture(
+        fallbackTitle,
+        fallbackSubtitle,
+        accentColor,
+        'light',
+        maxWidth,
+        maxHeight
+      ),
+    [fallbackTitle, fallbackSubtitle, accentColor, maxWidth, maxHeight]
+  );
+
+  const [fitWidth, fitHeight] = useMemo(() => {
+    if (!imageTexture || !aspect || aspect <= 0) {
+      return [maxWidth, maxHeight];
+    }
+    const frameAspect = maxWidth / maxHeight;
+    if (aspect > frameAspect) {
+      return [maxWidth, maxWidth / aspect];
+    }
+    return [maxHeight * aspect, maxHeight];
+  }, [imageTexture, aspect, maxWidth, maxHeight]);
+
+  return (
+    <group position={[0, 0, zOffset]}>
+      {/* Neutral matte frame behind contain-fitted artwork */}
+      <mesh>
+        <planeGeometry args={[maxWidth, maxHeight]} />
+        <meshStandardMaterial color="#0f172a" roughness={0.6} />
+      </mesh>
+
+      {imageTexture ? (
+        <mesh position={[0, 0, 0.004]}>
+          <planeGeometry args={[fitWidth, fitHeight]} />
+          <meshStandardMaterial
+            map={imageTexture}
+            emissive="#ffffff"
+            emissiveMap={imageTexture}
+            emissiveIntensity={isHighlighted ? 0.34 : 0.2}
+            roughness={0.28}
+          />
+        </mesh>
+      ) : (
+        <mesh position={[0, 0, 0.004]}>
+          <planeGeometry args={[maxWidth, maxHeight]} />
+          <meshStandardMaterial map={fallbackTexture} roughness={0.35} />
+        </mesh>
+      )}
+    </group>
+  );
+}
 
 interface WallScreenPanelProps {
   title: string;
@@ -15,7 +95,7 @@ interface WallScreenPanelProps {
 
 /**
  * Wall-mounted framed exhibition display with top gallery light hood,
- * real portfolio visual (when provided), and integrated museum nameplate.
+ * natural-aspect portfolio visual (or crisp text card), and aspect-matched nameplate.
  */
 export function WallScreenPanel({
   title,
@@ -28,13 +108,12 @@ export function WallScreenPanel({
   height = 1.85,
   isHighlighted = false,
 }: WallScreenPanelProps) {
-  const screenTexture = useMemo(
-    () => (imagePath ? getPortfolioTexture(imagePath) : null),
-    [imagePath]
-  );
+  const plaqueW = Math.min(width, 2.6) - 0.08;
+  const plaqueH = 0.42;
+
   const plaqueTexture = useMemo(
-    () => getPlaqueTexture(title, subtitle, accentColor, 'light'),
-    [title, subtitle, accentColor]
+    () => getPlaqueTexture(title, subtitle, accentColor, 'light', plaqueW, plaqueH),
+    [title, subtitle, accentColor, plaqueW, plaqueH]
   );
 
   return (
@@ -45,21 +124,17 @@ export function WallScreenPanel({
         <meshStandardMaterial color="#1e293b" roughness={0.42} metalness={0.45} />
       </mesh>
 
-      {/* Screen surface */}
-      <mesh position={[0, 0, 0.11]}>
-        <planeGeometry args={[width, height]} />
-        {screenTexture ? (
-          <meshStandardMaterial
-            map={screenTexture}
-            emissive="#ffffff"
-            emissiveMap={screenTexture}
-            emissiveIntensity={isHighlighted ? 0.32 : 0.18}
-            roughness={0.3}
-          />
-        ) : (
-          <meshStandardMaterial color="#f8fafc" roughness={0.45} />
-        )}
-      </mesh>
+      {/* Screen surface (natural unstretched dimensions) */}
+      <FittedScreenDisplay
+        maxWidth={width}
+        maxHeight={height}
+        imagePath={imagePath}
+        fallbackTitle={title}
+        fallbackSubtitle={subtitle}
+        accentColor={accentColor}
+        isHighlighted={isHighlighted}
+        zOffset={0.11}
+      />
 
       {/* Top gallery light hood */}
       <mesh position={[0, height / 2 + 0.16, 0.18]} castShadow>
@@ -77,11 +152,11 @@ export function WallScreenPanel({
 
       {/* Integrated museum nameplate directly below bezel */}
       <mesh position={[0, -height / 2 - 0.36, 0.06]}>
-        <boxGeometry args={[Math.min(width, 2.6), 0.44, 0.06]} />
+        <boxGeometry args={[Math.min(width, 2.6), plaqueH + 0.06, 0.06]} />
         <meshStandardMaterial color="#cbd5e1" roughness={0.5} />
       </mesh>
       <mesh position={[0, -height / 2 - 0.36, 0.095]}>
-        <planeGeometry args={[Math.min(width, 2.6) - 0.08, 0.38]} />
+        <planeGeometry args={[plaqueW, plaqueH]} />
         <meshStandardMaterial map={plaqueTexture} roughness={0.4} />
       </mesh>
     </group>
@@ -99,7 +174,7 @@ interface ExhibitionDeskStationProps {
 
 /**
  * Grounded architectural exhibition desk with solid steel legs, oak/ivory tabletop,
- * aluminum monitor stand arm holding a tilted screen, and integrated desk nameplate.
+ * aluminum monitor stand arm holding a natural-aspect screen, and integrated nameplate.
  */
 export function ExhibitionDeskStation({
   title,
@@ -109,12 +184,11 @@ export function ExhibitionDeskStation({
   isHighlighted,
   deskWidth = 2.05,
 }: ExhibitionDeskStationProps) {
-  const screenTexture = useMemo(
-    () => (imagePath ? getPortfolioTexture(imagePath) : null),
-    [imagePath]
-  );
+  const plaqueW = 1.56;
+  const plaqueH = 0.36;
+
   const plaqueTexture = useMemo(
-    () => getPlaqueTexture(title, subtitle, accentColor, 'light'),
+    () => getPlaqueTexture(title, subtitle, accentColor, 'light', plaqueW, plaqueH),
     [title, subtitle, accentColor]
   );
 
@@ -166,23 +240,19 @@ export function ExhibitionDeskStation({
       {/* Mounted Monitor Display */}
       <group position={[0, 1.48, -0.18]} rotation={[-0.14, 0, 0]}>
         <mesh castShadow>
-          <boxGeometry args={[1.42, 0.86, 0.06]} />
+          <boxGeometry args={[1.44, 0.88, 0.06]} />
           <meshStandardMaterial color="#1e293b" roughness={0.4} metalness={0.45} />
         </mesh>
-        <mesh position={[0, 0, 0.036]}>
-          <planeGeometry args={[1.32, 0.76]} />
-          {screenTexture ? (
-            <meshStandardMaterial
-              map={screenTexture}
-              emissive="#ffffff"
-              emissiveMap={screenTexture}
-              emissiveIntensity={isHighlighted ? 0.34 : 0.2}
-              roughness={0.25}
-            />
-          ) : (
-            <meshStandardMaterial map={plaqueTexture} roughness={0.35} />
-          )}
-        </mesh>
+        <FittedScreenDisplay
+          maxWidth={1.32}
+          maxHeight={0.76}
+          imagePath={imagePath}
+          fallbackTitle={title}
+          fallbackSubtitle={subtitle}
+          accentColor={accentColor}
+          isHighlighted={isHighlighted}
+          zOffset={0.036}
+        />
       </group>
 
       {/* Sleek keyboard & desk prop */}
@@ -193,11 +263,11 @@ export function ExhibitionDeskStation({
 
       {/* Integrated Front Desk Nameplate */}
       <mesh position={[0, 0.55, 0.45]}>
-        <boxGeometry args={[1.5, 0.36, 0.04]} />
+        <boxGeometry args={[plaqueW + 0.08, plaqueH + 0.05, 0.04]} />
         <meshStandardMaterial color="#cbd5e1" roughness={0.5} />
       </mesh>
       <mesh position={[0, 0.55, 0.475]}>
-        <planeGeometry args={[1.44, 0.32]} />
+        <planeGeometry args={[plaqueW, plaqueH]} />
         <meshStandardMaterial map={plaqueTexture} roughness={0.4} />
       </mesh>
     </group>
@@ -214,7 +284,7 @@ interface ExhibitionKioskProps {
 
 /**
  * Grounded museum lectern / kiosk pedestal with solid stone base,
- * angled integrated screen, and front plaque.
+ * angled natural-aspect display screen, and aspect-matched front plaque.
  */
 export function ExhibitionKiosk({
   title,
@@ -223,12 +293,11 @@ export function ExhibitionKiosk({
   accentColor,
   isHighlighted,
 }: ExhibitionKioskProps) {
-  const screenTexture = useMemo(
-    () => (imagePath ? getPortfolioTexture(imagePath) : null),
-    [imagePath]
-  );
+  const plaqueW = 1.12;
+  const plaqueH = 0.3;
+
   const plaqueTexture = useMemo(
-    () => getPlaqueTexture(title, subtitle, accentColor, 'light'),
+    () => getPlaqueTexture(title, subtitle, accentColor, 'light', plaqueW, plaqueH),
     [title, subtitle, accentColor]
   );
 
@@ -255,28 +324,24 @@ export function ExhibitionKiosk({
       {/* Solid angled display lectern mounted directly onto pedestal top */}
       <group position={[0, 1.38, -0.05]} rotation={[-0.38, 0, 0]}>
         <mesh castShadow>
-          <boxGeometry args={[1.38, 0.84, 0.1]} />
+          <boxGeometry args={[1.4, 0.86, 0.1]} />
           <meshStandardMaterial color="#1e293b" roughness={0.4} metalness={0.45} />
         </mesh>
-        <mesh position={[0, 0, 0.056]}>
-          <planeGeometry args={[1.28, 0.74]} />
-          {screenTexture ? (
-            <meshStandardMaterial
-              map={screenTexture}
-              emissive="#ffffff"
-              emissiveMap={screenTexture}
-              emissiveIntensity={isHighlighted ? 0.35 : 0.2}
-              roughness={0.25}
-            />
-          ) : (
-            <meshStandardMaterial map={plaqueTexture} roughness={0.35} />
-          )}
-        </mesh>
+        <FittedScreenDisplay
+          maxWidth={1.28}
+          maxHeight={0.74}
+          imagePath={imagePath}
+          fallbackTitle={title}
+          fallbackSubtitle={subtitle}
+          accentColor={accentColor}
+          isHighlighted={isHighlighted}
+          zOffset={0.056}
+        />
       </group>
 
       {/* Front pedestal nameplate */}
       <mesh position={[0, 0.66, 0.42]}>
-        <planeGeometry args={[1.1, 0.28]} />
+        <planeGeometry args={[plaqueW, plaqueH]} />
         <meshStandardMaterial map={plaqueTexture} roughness={0.4} />
       </mesh>
     </group>
@@ -296,8 +361,11 @@ export function GlassTrophyCase({
   accentColor = '#f59e0b',
   isHighlighted,
 }: GlassTrophyCaseProps) {
+  const plaqueW = 0.94;
+  const plaqueH = 0.26;
+
   const plaqueTexture = useMemo(
-    () => getPlaqueTexture(title, subtitle, accentColor, 'light'),
+    () => getPlaqueTexture(title, subtitle, accentColor, 'light', plaqueW, plaqueH),
     [title, subtitle, accentColor]
   );
 
@@ -310,7 +378,7 @@ export function GlassTrophyCase({
       </mesh>
       {/* Brass nameplate on plinth */}
       <mesh position={[0, 0.65, 0.535]}>
-        <planeGeometry args={[0.92, 0.24]} />
+        <planeGeometry args={[plaqueW, plaqueH]} />
         <meshStandardMaterial map={plaqueTexture} roughness={0.4} />
       </mesh>
 

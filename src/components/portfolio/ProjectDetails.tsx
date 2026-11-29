@@ -129,14 +129,14 @@ export function ProjectDetails({
           </div>
         </div>
 
-        {/* Verified Project Screenshot */}
+        {/* Verified Project Screenshot (original proportions) */}
         <div className="lg:col-span-2">
-          <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shadow-sm aspect-video">
+          <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-2 shadow-sm flex items-center justify-center">
             <SafeImage
               src={project.image}
               alt={`${project.name} application screenshot`}
               fallbackLabel={project.name}
-              className="w-full h-full object-cover"
+              className="w-full h-auto max-h-72 object-contain"
             />
           </div>
         </div>

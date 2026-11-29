@@ -52,12 +52,12 @@ export function ResearchLibraryContent() {
         </div>
 
         <div className="md:col-span-1">
-          <div className="rounded-xl overflow-hidden border border-slate-200 shadow-sm aspect-[3/4] bg-slate-50">
+          <div className="rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-slate-50 p-1.5">
             <SafeImage
               src={project.image}
               alt="EduLife Chitkara TMG Research Publication document"
               fallbackLabel="EduLife Publication"
-              className="w-full h-full object-cover object-top"
+              className="w-full h-auto object-contain"
             />
           </div>
         </div>
@@ -110,12 +110,12 @@ export function ResearchLibraryContent() {
           <h4 className="font-mono-label text-[11px] uppercase tracking-wider text-[#64748b] mb-2">
             EduLife Interface Preview
           </h4>
-          <div className="rounded-xl overflow-hidden border border-slate-200 aspect-video bg-slate-100">
+          <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 p-1.5">
             <SafeImage
               src={project.projectImage}
               alt="EduLife AI Voice Assistant interface preview"
               fallbackLabel="EduLife Interface"
-              className="w-full h-full object-cover"
+              className="w-full h-auto object-contain"
             />
           </div>
         </div>

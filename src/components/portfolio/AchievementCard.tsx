@@ -51,12 +51,12 @@ export function AchievementCard({
       </p>
 
       {item.image && (
-        <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 h-28 bg-slate-100">
+        <div className="mt-3 rounded-xl overflow-hidden border border-slate-200 h-40 bg-slate-50 p-1.5 flex items-center justify-center">
           <SafeImage
             src={item.image}
             alt={`${item.title} — ${item.issuerOrEvent}`}
             fallbackLabel={item.title}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-contain"
           />
         </div>
       )}

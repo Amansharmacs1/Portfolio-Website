@@ -36,13 +36,26 @@ export function InteriorRoomShell({
   const depth = layout.maxZ - layout.minZ;
   const wallHeight = 6.2;
 
+  const headerW = Math.min(7.2, width * 0.44 - 0.16);
+  const headerH = 1.02;
+  const exitPlaqueW = 2.45;
+  const exitPlaqueH = 0.44;
+
   const headerPlaque = useMemo(
-    () => getPlaqueTexture(roomTitle, roomSubtitle, layout.accentColor, 'dark'),
-    [roomTitle, roomSubtitle, layout.accentColor]
+    () => getPlaqueTexture(roomTitle, roomSubtitle, layout.accentColor, 'dark', headerW, headerH),
+    [roomTitle, roomSubtitle, layout.accentColor, headerW, headerH]
   );
 
   const exitPlaque = useMemo(
-    () => getPlaqueTexture('EXIT TO DISTRICT', 'Press E or step onto mat', '#14b8a6', 'dark'),
+    () =>
+      getPlaqueTexture(
+        'EXIT TO DISTRICT',
+        'Press E or step onto mat',
+        '#14b8a6',
+        'dark',
+        exitPlaqueW,
+        exitPlaqueH
+      ),
     []
   );
 
