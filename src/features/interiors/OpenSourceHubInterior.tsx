@@ -1,8 +1,7 @@
-import { NPM_PACKAGES, OPEN_SOURCE_REPOS } from '../../data/experience';
+import { NPM_PACKAGES } from '../../data/experience';
 import { InteractiveObject } from '../interactions/InteractiveObject';
 import type { InteractiveTarget } from '../interactions/InteractionRegistry';
 import {
-  ExhibitionDeskStation,
   ExhibitionKiosk,
   IndoorPlant,
   WallScreenPanel,
@@ -20,8 +19,8 @@ interface InteriorProps {
 }
 
 /**
- * Enclosed Open Source Hub developer studio showcasing OTPCraft, ValidatorCraft,
- * and verified GitHub repositories with wall-mounted displays and workstations.
+ * Enclosed Open Source Hub developer studio showcasing Aman's two published
+ * open-source npm packages (otpcraft and validatorcraft) without duplication.
  */
 export function OpenSourceHubInterior({
   nearestTargetId,
@@ -33,13 +32,8 @@ export function OpenSourceHubInterior({
 }: InteriorProps) {
   const targets = getInteriorInteractiveTargets('open-source-hub');
   const pkgCoords: Array<[number, number]> = [
-    [-4.6, -3.6],
-    [4.6, -3.6],
-  ];
-  const repoCoords: Array<[number, number]> = [
-    [-5.8, 1.0],
-    [0, 0.2],
-    [5.8, 1.0],
+    [-4.6, -2.2],
+    [4.6, -2.2],
   ];
 
   return (
@@ -66,51 +60,55 @@ export function OpenSourceHubInterior({
         </mesh>
       ))}
       <WallScreenPanel
-        title="OTPCraft · npm Package"
+        title="otpcraft · npm Package"
         subtitle="Zero-Dependency Node.js OTP Toolkit"
         imagePath="/portfolio/otpcraft.png"
         accentColor="#10b981"
-        position={[-4.2, 2.65, -8.38]}
-        width={2.7}
-        height={1.85}
+        position={[-4.6, 2.65, -8.38]}
+        width={2.8}
+        height={1.9}
         isHighlighted={nearestTargetId === 'pkg-otpcraft'}
       />
       <WallScreenPanel
-        title="ValidatorCraft · npm Package"
+        title="validatorcraft · npm Package"
         subtitle="Lightweight Data Validation Utility"
         imagePath="/portfolio/validatorcraft-logo.jpg"
         accentColor="#059669"
-        position={[4.2, 2.65, -8.38]}
-        width={2.7}
-        height={1.85}
+        position={[4.6, 2.65, -8.38]}
+        width={2.8}
+        height={1.9}
         isHighlighted={nearestTargetId === 'pkg-validatorcraft'}
       />
       {/* Central GitHub Profile Wall Board */}
       <WallScreenPanel
         title="github.com/amansharmacs1"
-        subtitle="Open-Source Repositories & Utilities"
+        subtitle="Open Source Packages & Community"
         imagePath="/portfolio/code_logo.jpeg"
         accentColor="#14b8a6"
         position={[0, 2.65, -8.38]}
-        width={2.2}
-        height={1.85}
+        width={2.3}
+        height={1.9}
       />
 
-      {/* Side Wall Repository Screen (between windows) */}
-      {!isMobile && (
-        <WallScreenPanel
-          title="AuditAI Open Source"
-          subtitle="MERN + Gemini AI Spend Optimizer"
-          imagePath="/portfolio/auditai.png"
-          accentColor="#10b981"
-          position={[-10.38, 2.7, 0]}
-          rotationY={Math.PI / 2}
-          width={2.6}
-          height={1.55}
-        />
-      )}
+      {/* Side Acoustic Lounge Benches (Architectural Seating) */}
+      {[-6.8, 6.8].map((bx, idx) => (
+        <group key={idx} position={[bx, 0, 1.8]}>
+          <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
+            <boxGeometry args={[2.6, 0.12, 0.72]} />
+            <meshStandardMaterial color="#b47b4d" roughness={0.68} />
+          </mesh>
+          <mesh position={[-1.05, 0.21, 0]} castShadow>
+            <boxGeometry args={[0.1, 0.42, 0.6]} />
+            <meshStandardMaterial color="#334155" roughness={0.5} />
+          </mesh>
+          <mesh position={[1.05, 0.21, 0]} castShadow>
+            <boxGeometry args={[0.1, 0.42, 0.6]} />
+            <meshStandardMaterial color="#334155" roughness={0.5} />
+          </mesh>
+        </group>
+      ))}
 
-      {/* Grounded npm Package Kiosks */}
+      {/* 2 Grounded npm Package Kiosks (otpcraft & validatorcraft — shown once each) */}
       {NPM_PACKAGES.map((pkg, idx) => {
         const [px, pz] = pkgCoords[idx];
         const target = targets.find((t) => t.id === `pkg-${pkg.name}`)!;
@@ -122,7 +120,7 @@ export function OpenSourceHubInterior({
             position={[px, 0, pz]}
             isActive={isActive}
             accentColor="#10b981"
-            ringRadius={1.45}
+            ringRadius={1.55}
             onInteract={() => onInteractTarget(target)}
             wasDragRef={wasDragRef}
           >
@@ -130,33 +128,6 @@ export function OpenSourceHubInterior({
               title={pkg.name}
               subtitle={pkg.installCommand}
               imagePath={pkg.image}
-              accentColor="#10b981"
-              isHighlighted={isActive}
-            />
-          </InteractiveObject>
-        );
-      })}
-
-      {/* 3 Grounded Developer Workstations for Open Source Repositories */}
-      {OPEN_SOURCE_REPOS.map((repo, idx) => {
-        const [rx, rz] = repoCoords[idx];
-        const target = targets.find((t) => t.id === `repo-${repo.name}`)!;
-        const isActive = nearestTargetId === target.id;
-
-        return (
-          <InteractiveObject
-            key={repo.name}
-            position={[rx, 0, rz]}
-            isActive={isActive}
-            accentColor="#059669"
-            ringRadius={1.5}
-            onInteract={() => onInteractTarget(target)}
-            wasDragRef={wasDragRef}
-          >
-            <ExhibitionDeskStation
-              title={repo.name}
-              subtitle={`${repo.language} · Open Source`}
-              imagePath={repo.image}
               accentColor="#10b981"
               isHighlighted={isActive}
             />

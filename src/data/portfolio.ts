@@ -4,12 +4,10 @@ export {
   EXPERIENCES,
   JOURNEY_TIMELINE,
   NPM_PACKAGES,
-  OPEN_SOURCE_REPOS,
   RESEARCH_PROJECTS,
   type EducationRecord,
   type ExperienceItem,
   type NpmPackageItem,
-  type OpenSourceRepo,
   type ResearchProjectRecord,
   type TimelineMilestone,
 } from './experience';

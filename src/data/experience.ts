@@ -25,15 +25,6 @@ export interface TimelineMilestone {
   detail: string;
 }
 
-export interface OpenSourceRepo {
-  name: string;
-  description: string;
-  language: string;
-  image?: string;
-  url: string;
-  highlights: string[];
-}
-
 export interface NpmPackageItem {
   name: string;
   installCommand: string;
@@ -157,36 +148,6 @@ export const JOURNEY_TIMELINE: TimelineMilestone[] = [
     title: 'President — ISTE Student Chapter',
     subtitle: 'Executive Chapter Leadership',
     detail: 'Leading the core team, hackathons, workshops, and expert talks.',
-  },
-];
-
-export const OPEN_SOURCE_REPOS: OpenSourceRepo[] = [
-  {
-    name: 'AuditAi',
-    description:
-      'AI-powered spend optimization platform using Gemini AI and the MERN stack to analyze subscriptions and export PDF reports.',
-    language: 'JavaScript',
-    image: '/portfolio/auditai.png',
-    url: 'https://github.com/Amansharmacs1/AuditAi',
-    highlights: ['Gemini AI auditing', 'Passwordless auth', 'PDF exports'],
-  },
-  {
-    name: 'otpcraft',
-    description:
-      'Modern, secure, and zero-dependency OTP toolkit for Node.js using native cryptography, timing-safe validation, and SHA-256 hashing.',
-    language: 'JavaScript',
-    image: '/portfolio/otpcraft.png',
-    url: 'https://github.com/Amansharmacs1/otpcraft',
-    highlights: ['Zero Dependencies', 'Timing-Safe Validation', 'SHA-256 Hashing'],
-  },
-  {
-    name: 'validatorcraft',
-    description:
-      'Lightweight and robust open-source data validation utility for Node.js ensuring clean, typed, and secure input handling.',
-    language: 'JavaScript',
-    image: '/portfolio/validatorcraft-logo.jpg',
-    url: 'https://github.com/Amansharmacs1/validatorcraft',
-    highlights: ['Data Validation', 'Type Safety', 'Zero Dependencies'],
   },
 ];
 

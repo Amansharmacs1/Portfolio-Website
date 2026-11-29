@@ -1,6 +1,6 @@
 import type { BuildingId } from '../../data/buildings';
 import { ACHIEVEMENTS, CERTIFICATIONS } from '../../data/achievements';
-import { NPM_PACKAGES, OPEN_SOURCE_REPOS } from '../../data/experience';
+import { NPM_PACKAGES } from '../../data/experience';
 import { PROJECTS } from '../../data/projects';
 import { SKILL_CATEGORIES } from '../../data/skills';
 import { SOCIAL_LINKS } from '../../data/socialLinks';
@@ -102,11 +102,10 @@ export const INTERIOR_LAYOUTS: Record<BuildingId, InteriorBounds> = {
     wainscotColor: '#dce6e1',
     accentColor: '#10b981',
     obstacles: [
-      { x: -4.6, z: -3.6, radius: 1.15 },
-      { x: 4.6, z: -3.6, radius: 1.15 },
-      { x: -5.8, z: 1.0, radius: 1.1 },
-      { x: 0, z: 0.2, radius: 1.05 },
-      { x: 5.8, z: 1.0, radius: 1.1 },
+      { x: -4.6, z: -2.2, radius: 1.15 },
+      { x: 4.6, z: -2.2, radius: 1.15 },
+      { x: -6.8, z: 1.8, radius: 1.1 },
+      { x: 6.8, z: 1.8, radius: 1.1 },
     ],
   },
   'research-library': {
@@ -340,13 +339,8 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
 
   if (buildingId === 'open-source-hub') {
     const pkgCoords: Array<[number, number]> = [
-      [-4.6, -3.6],
-      [4.6, -3.6],
-    ];
-    const repoCoords: Array<[number, number]> = [
-      [-5.8, 1.0],
-      [0, 0.2],
-      [5.8, 1.0],
+      [-4.6, -2.2],
+      [4.6, -2.2],
     ];
     const pkgTargets: InteractiveTarget[] = NPM_PACKAGES.map((pkg, idx) => ({
       id: `pkg-${pkg.name}`,
@@ -360,19 +354,7 @@ export function getInteriorInteractiveTargets(buildingId: BuildingId): Interacti
       buildingId,
       payloadId: pkg.name,
     }));
-    const repoTargets: InteractiveTarget[] = OPEN_SOURCE_REPOS.map((repo, idx) => ({
-      id: `repo-${repo.name}`,
-      kind: 'repo-terminal',
-      position: [repoCoords[idx][0], 0, repoCoords[idx][1]],
-      radius: 2.5,
-      promptLabel: `Inspect ${repo.name}`,
-      title: repo.name,
-      subtitle: `${repo.language} Repository`,
-      accentColor: '#10b981',
-      buildingId,
-      payloadId: repo.name,
-    }));
-    return [...pkgTargets, ...repoTargets, exitTarget];
+    return [...pkgTargets, exitTarget];
   }
 
   if (buildingId === 'research-library') {

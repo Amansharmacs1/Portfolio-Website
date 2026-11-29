@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Copy, ExternalLink, GitBranch, Package } from 'lucide-react';
-import { NPM_PACKAGES, OPEN_SOURCE_REPOS } from '../../data/experience';
+import { NPM_PACKAGES } from '../../data/experience';
 import { PERSONAL_PROFILE } from '../../data/socialLinks';
 import { SafeImage } from '../../components/ui/SafeImage';
 
@@ -29,10 +29,10 @@ export function OpenSourceHubContent() {
             GitHub Profile · @{PERSONAL_PROFILE.githubHandle}
           </div>
           <h3 className="text-lg sm:text-xl font-extrabold mt-1">
-            Open-Source Packages & Public Repositories
+            Open Source Contributions &amp; npm Packages
           </h3>
           <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">
-            Zero-dependency Node.js utilities published on npm alongside full-stack and AI repositories maintained on GitHub.
+            Zero-dependency Node.js utilities published on npm and open-sourced on GitHub.
           </p>
         </div>
 
@@ -47,12 +47,12 @@ export function OpenSourceHubContent() {
         </a>
       </div>
 
-      {/* Published npm Packages */}
+      {/* Published Open Source npm Packages (Single Clean List) */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Package className="w-4 h-4 text-emerald-600" />
-          <h3 className="font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
-            Published npm Packages
+          <h3 className="font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#475569]">
+            Published npm Packages ({NPM_PACKAGES.length})
           </h3>
         </div>
 
@@ -81,7 +81,7 @@ export function OpenSourceHubContent() {
                           npm
                         </span>
                       </div>
-                      <p className="text-xs text-[#64748b]">Published Node.js Package</p>
+                      <p className="text-xs text-[#475569]">Published Node.js Package</p>
                     </div>
                   </div>
 
@@ -144,63 +144,6 @@ export function OpenSourceHubContent() {
               </article>
             );
           })}
-        </div>
-      </section>
-
-      {/* Verified Public Repositories */}
-      <section className="space-y-3">
-        <h3 className="font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#64748b]">
-          Selected Public Repositories
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {OPEN_SOURCE_REPOS.map((repo) => (
-            <article
-              key={repo.name}
-              className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between"
-            >
-              <div>
-                {repo.image && (
-                  <div className="w-full h-28 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 mb-3">
-                    <SafeImage
-                      src={repo.image}
-                      alt={`${repo.name} repository preview`}
-                      fallbackLabel={repo.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                )}
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="font-mono-label text-xs font-bold text-[#0f172a] truncate">
-                    {repo.name}
-                  </span>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-[#475569] shrink-0">
-                    {repo.language}
-                  </span>
-                </div>
-                <p className="text-xs text-[#475569] leading-relaxed">{repo.description}</p>
-                <div className="flex flex-wrap gap-1.5 mt-3">
-                  {repo.highlights.map((h) => (
-                    <span
-                      key={h}
-                      className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-medium"
-                    >
-                      {h}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <a
-                href={repo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0f766e] hover:underline"
-              >
-                Open Repository
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </article>
-          ))}
         </div>
       </section>
     </div>

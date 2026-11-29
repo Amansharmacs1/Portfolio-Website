@@ -54,7 +54,7 @@ export const TOUR_STOPS: TourStop[] = [
     title: 'Open Source Hub',
     subtitle: `GitHub @amansharmacs1 · ${NPM_PACKAGES.length} npm Packages`,
     narration:
-      'Explore public repositories alongside zero-dependency npm utilities otpcraft and validatorcraft with copyable install commands.',
+      'Explore zero-dependency open-source npm packages otpcraft and validatorcraft with copyable install commands and GitHub source repositories.',
     buildingId: 'open-source-hub',
     walkTo: [0, -19.5],
   },
