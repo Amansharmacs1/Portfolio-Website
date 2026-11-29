@@ -52,9 +52,9 @@ export const SOCIAL_LINKS: SocialProfile[] = [
   {
     id: 'portfolio',
     label: 'Portfolio',
-    handle: 'amansharma.space',
+    handle: 'amansharma.space/classic',
     description: 'Original full-stack developer portfolio website.',
-    url: 'https://amansharma.space',
+    url: 'https://amansharma.space/classic/',
     accentColor: '#0d9488',
   },
   {
