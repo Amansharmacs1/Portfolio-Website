@@ -44,7 +44,7 @@ export const SOCIAL_LINKS: SocialProfile[] = [
   {
     id: 'leetcode',
     label: 'LeetCode',
-    handle: 'Aman_Sharmacs1 · 350+ Solved',
+    handle: 'Aman_Sharmacs1 · 400+ Solved',
     description: 'Data Structures & Algorithms practice in C++ and Java.',
     url: 'https://leetcode.com/u/Aman_Sharmacs1/',
     accentColor: '#ea580c',

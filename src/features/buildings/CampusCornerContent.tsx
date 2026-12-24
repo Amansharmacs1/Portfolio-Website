@@ -39,6 +39,7 @@ export function CampusCornerContent() {
           <p className="text-xs font-medium text-[#64748b]">{EDUCATION.location}</p>
           <div className="mt-3 p-3 rounded-xl bg-teal-50/70 border border-teal-200/70">
             <div className="text-xs font-bold text-[#0f172a]">{EDUCATION.degree}</div>
+            <div className="text-[11px] font-medium text-[#475569] mt-0.5">{EDUCATION.period}</div>
             <div className="font-mono-label text-xs font-bold text-[#0f766e] mt-1">
               CGPA: {EDUCATION.cgpa}
             </div>

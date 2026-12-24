@@ -36,13 +36,13 @@ export const ACHIEVEMENTS: AchievementItem[] = [
   },
   {
     id: 'leetcode-350',
-    title: '350+ Problems Solved',
+    title: '400+ Problems Solved',
     category: 'Coding & DSA',
     issuerOrEvent: 'on LeetCode (Aman_Sharmacs1)',
     date: 'Ongoing',
     highlight: 'Strong algorithmic foundation in C++ & Java',
     description:
-      'Solved over 350 Data Structures and Algorithms problems across arrays, trees, graphs, recursion, and dynamic programming.',
+      'Solved over 400 LeetCode problems covering Arrays, Strings, Trees, BST, Stacks, Queues, Binary Search, and Dynamic Programming.',
     evidenceUrl: 'https://leetcode.com/u/Aman_Sharmacs1/',
     evidenceLabel: 'View LeetCode Profile',
   },

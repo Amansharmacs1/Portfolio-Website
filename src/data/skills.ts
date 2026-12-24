@@ -19,11 +19,12 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     subtitle: 'Core Syntax & Problem Solving',
     accentColor: '#3b82f6',
     description:
-      'Languages used across full-stack web engineering, coursework, and 350+ algorithmic DSA problems.',
+      'Languages used across full-stack web engineering, coursework, and 400+ algorithmic DSA problems.',
     skills: [
       { name: 'Java', note: 'OOP & DSA problem solving' },
       { name: 'JavaScript', note: 'Full-stack MERN & Node.js packages' },
       { name: 'TypeScript', note: 'Type-safe frontend & 3D systems' },
+      { name: 'Python', note: 'AI/ML, NLP & speech pipelines' },
       { name: 'C', note: 'Foundational systems programming' },
       { name: 'C++', note: 'Competitive programming & LeetCode' },
     ],
@@ -54,9 +55,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     skills: [
       { name: 'Node.js', note: 'Server runtime & CLI/npm utilities' },
       { name: 'Express.js', note: 'REST API routing & middleware' },
-      { name: 'RESTful APIs', note: 'Resource design & validation' },
+      { name: 'RESTful APIs', note: 'Resource design, JWT auth & validation' },
       { name: 'MongoDB', note: 'NoSQL schemas (MongoDB University)' },
       { name: 'MySQL', note: 'Relational database queries' },
+      { name: 'Supabase', note: 'Postgres backend & CRM persistence' },
     ],
   },
   {
@@ -82,9 +84,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     skills: [
       { name: 'Git', note: 'Branching & source history' },
       { name: 'GitHub', note: 'Open-source & CI collaboration' },
+      { name: 'Linux', note: 'Shell workflows & server environments' },
       { name: 'VS Code', note: 'Primary IDE environment' },
       { name: 'Postman', note: 'API testing & collections' },
-      { name: 'Thunder Client', note: 'In-editor REST inspection' },
+      { name: 'Gemini AI & Prompts', note: 'Structured AI & API integration' },
     ],
   },
   {
@@ -95,7 +98,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     description:
       'Undergraduate Computer Science & Engineering fundamentals applied across projects.',
     skills: [
-      { name: 'DSA', note: '350+ problems solved on LeetCode' },
+      { name: 'DSA', note: '400+ problems solved on LeetCode' },
       { name: 'OOP', note: 'Object-oriented design' },
       { name: 'DBMS', note: 'Relational & document data modeling' },
       { name: 'Operating Systems', note: 'Processes, memory & scheduling' },

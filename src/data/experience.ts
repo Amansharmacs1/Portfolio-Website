@@ -3,6 +3,7 @@ export interface EducationRecord {
   location: string;
   degree: string;
   branch: string;
+  period: string;
   cgpa: string;
   highlights: string[];
 }
@@ -58,6 +59,7 @@ export const EDUCATION: EducationRecord = {
   location: 'Himachal Pradesh, India',
   degree: 'B.E. Computer Science Engineering',
   branch: 'Computer Science & Engineering',
+  period: '2024 – 2028',
   cgpa: '9.58/10',
   highlights: [
     'Strong foundations in Data Structures & Algorithms, OOP, DBMS, Operating Systems, Computer Networks, and System Design.',

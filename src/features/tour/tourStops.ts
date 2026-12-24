@@ -45,7 +45,7 @@ export const TOUR_STOPS: TourStop[] = [
     title: 'Hall of Fame',
     subtitle: `${ACHIEVEMENTS.length} Milestones & ${CERTIFICATIONS.length} Certifications`,
     narration:
-      'Features the Top-10 national finish at Code With Bharat 3.0, 350+ LeetCode problems solved, ISTE leadership, and verified MERN, MongoDB, Infosys, and Prompt Engineering certificates.',
+      'Features the Top-10 national finish at Code With Bharat 3.0, 400+ LeetCode problems solved, ISTE leadership, and verified MERN, MongoDB, Infosys, and Prompt Engineering certificates.',
     buildingId: 'hall-of-fame',
     walkTo: [-15.8, 9.8],
   },
