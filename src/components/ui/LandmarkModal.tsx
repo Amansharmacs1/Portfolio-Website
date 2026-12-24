@@ -87,7 +87,7 @@ export function LandmarkModal({
               <p className="text-sm text-[#334155] leading-relaxed mt-3">
                 {isWelcome
                   ? `${PERSONAL_PROFILE.about}`
-                  : 'The Central Plaza anchors all seven buildings in the district: Project Showroom (NE), Tech Store (NW), Open Source Hub (N), Hall of Fame (W), Research Library (E), Campus Corner (SW), and Social Plaza (SE).'}
+                  : 'The Central Plaza anchors the district: Project Showroom (NE), Tech Store (NW), Open Source Hub (N), Hall of Fame (W), Research Library (E), Campus Corner (SW), Social Plaza (SE), and a brand-new store under construction in the NW corner!'}
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2">

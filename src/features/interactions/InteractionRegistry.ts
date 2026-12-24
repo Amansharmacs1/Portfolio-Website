@@ -30,7 +30,7 @@ export interface InteractiveTarget {
 }
 
 /**
- * Exterior interactive targets (7 building entrances + 2 restrained plaza landmarks).
+ * Exterior interactive targets (building entrances + plaza landmarks).
  */
 export const EXTERIOR_INTERACTIVE_TARGETS: InteractiveTarget[] = [
   ...BUILDINGS.map((b) => ({
@@ -38,7 +38,7 @@ export const EXTERIOR_INTERACTIVE_TARGETS: InteractiveTarget[] = [
     kind: 'building-entry' as const,
     position: [b.entryPoint[0], 0, b.entryPoint[1]] as [number, number, number],
     radius: 3.1,
-    promptLabel: `Enter ${b.name}`,
+    promptLabel: b.isUnderConstruction ? 'Check Construction Site' : `Enter ${b.name}`,
     title: b.name,
     subtitle: b.subtitle,
     accentColor: b.accentColor,

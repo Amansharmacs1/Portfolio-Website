@@ -7,6 +7,7 @@ import { ProjectShowroom } from './ProjectShowroom';
 import { ResearchLibrary } from './ResearchLibrary';
 import { SocialPlaza } from './SocialPlaza';
 import { TechStore } from './TechStore';
+import { UnderConstructionStore } from './UnderConstructionStore';
 
 interface MarketplaceProps {
   hoveredBuildingId: BuildingId | null;
@@ -60,6 +61,9 @@ export function Marketplace({
             )}
             {config.id === 'social-plaza' && (
               <SocialPlaza config={config} isHighlighted={isHighlighted} />
+            )}
+            {config.id === 'coming-soon' && (
+              <UnderConstructionStore config={config} isHighlighted={isHighlighted} />
             )}
           </Building>
         );

@@ -40,6 +40,8 @@ const ROAD_SEGMENTS: RoadSegment[] = [
   { from: [-16.0, -7.5], to: [-17.0, 7.0], width: 2.6 },
   // East connector (Project Showroom <-> Research Library)
   { from: [15.5, -7.2], to: [17.0, 7.0], width: 2.6 },
+  // North-West construction site spur (North Avenue -> Something is Cooking)
+  { from: [0, -19.5], to: [-15.8, -24.9], width: 2.3 },
 ];
 
 const LANDSCAPED_LAWN_PATCHES: Array<{

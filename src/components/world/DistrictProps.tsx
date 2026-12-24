@@ -136,7 +136,7 @@ export function DistrictProps({ isMobile }: DistrictPropsModule) {
         </mesh>
         <ArchitecturalSign
           text="WELCOME"
-          subtitle="7 SHOWROOMS · WALK OR CLICK"
+          subtitle="7 SHOWROOMS · 1 COMING SOON"
           width={1.5}
           height={0.9}
           bgColor="#0f172a"

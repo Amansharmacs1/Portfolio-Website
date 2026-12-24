@@ -164,6 +164,21 @@ export const INTERIOR_LAYOUTS: Record<BuildingId, InteriorBounds> = {
       { x: 7.2, z: -3.4, radius: 0.95 },
     ],
   },
+  // Placeholder layout for type completeness; App.tsx opens the teaser modal instead of entering.
+  'coming-soon': {
+    minX: -8.0,
+    maxX: 8.0,
+    minZ: -6.0,
+    maxZ: 6.0,
+    spawn: [0, 3.8],
+    exitPos: [0, 5.0],
+    floorColor: '#f1f5f9',
+    floorAccentColor: '#fef9c3',
+    wallColor: '#f8fafc',
+    wainscotColor: '#e2e8f0',
+    accentColor: '#eab308',
+    obstacles: [],
+  },
 };
 
 export const PROJECT_BOOTH_COORDS: Array<[number, number]> = [

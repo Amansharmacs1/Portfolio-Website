@@ -25,6 +25,9 @@ const CampusCornerContent = lazy(() =>
 const SocialPlazaContent = lazy(() =>
   import('./SocialPlazaContent').then((m) => ({ default: m.SocialPlazaContent }))
 );
+const ComingSoonContent = lazy(() =>
+  import('./ComingSoonContent').then((m) => ({ default: m.ComingSoonContent }))
+);
 
 interface BuildingContentModalProps {
   building: BuildingConfig | null;
@@ -94,6 +97,7 @@ export function BuildingContentModal({
             {building.id === 'research-library' && <ResearchLibraryContent />}
             {building.id === 'campus-corner' && <CampusCornerContent />}
             {building.id === 'social-plaza' && <SocialPlazaContent />}
+            {building.id === 'coming-soon' && <ComingSoonContent />}
           </Suspense>
         </ErrorBoundary>
       )}

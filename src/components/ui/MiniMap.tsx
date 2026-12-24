@@ -116,6 +116,7 @@ export function MiniMap({
               <line x1={plazaCenter.mx} y1={plazaCenter.my} x2="150" y2="108" />
               <line x1={plazaCenter.mx} y1="138" x2="62" y2="148" />
               <line x1={plazaCenter.mx} y1="138" x2="130" y2="148" />
+              <line x1={plazaCenter.mx} y1="54" x2="65" y2="43" strokeWidth="4" />
             </g>
 
             {/* Central plaza & fountain */}
@@ -173,9 +174,10 @@ export function MiniMap({
                     height={h}
                     rx="3"
                     transform={`rotate(${rotDeg})`}
-                    fill={isSelected ? b.accentColor : '#f8fafc'}
+                    fill={isSelected ? b.accentColor : b.isUnderConstruction ? '#fefce8' : '#f8fafc'}
                     stroke={b.accentColor}
                     strokeWidth={isSelected ? 2 : 1.5}
+                    strokeDasharray={b.isUnderConstruction && !isSelected ? '3 2' : undefined}
                   />
                   <text
                     x="0"

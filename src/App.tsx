@@ -165,8 +165,17 @@ export function App() {
     (buildingId: BuildingId) => {
       if (sceneTransitioning) return;
       const building = BUILDINGS.find((b) => b.id === buildingId);
+      if (!building) return;
+
+      if (building.isUnderConstruction) {
+        triggerCharacterAction('interacting', 500);
+        setFocusedTarget(null);
+        setModalBuilding(building);
+        return;
+      }
+
       const layout = INTERIOR_LAYOUTS[buildingId];
-      if (!building || !layout) return;
+      if (!layout) return;
 
       savedExteriorPoseRef.current = {
         x: building.entryPoint[0],

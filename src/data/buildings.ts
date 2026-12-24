@@ -5,7 +5,8 @@ export type BuildingId =
   | 'open-source-hub'
   | 'research-library'
   | 'campus-corner'
-  | 'social-plaza';
+  | 'social-plaza'
+  | 'coming-soon';
 
 export interface BuildingConfig {
   id: BuildingId;
@@ -28,6 +29,8 @@ export interface BuildingConfig {
   accentColor: string;
   secondaryColor: string;
   mapLabel: string;
+  /** Marks buildings still under construction (inspectable teaser modal, no interior yet) */
+  isUnderConstruction?: boolean;
 }
 
 export const WORLD_BOUNDS = {
@@ -182,6 +185,27 @@ export const BUILDINGS: BuildingConfig[] = [
     accentColor: '#0284c7',
     secondaryColor: '#475569',
     mapLabel: 'SP',
+  },
+  {
+    id: 'coming-soon',
+    name: 'Something is Cooking',
+    signText: 'SOMETHING IS COOKING',
+    subtitle: 'New Store · Under Construction',
+    category: 'Under Construction',
+    description:
+      'A brand-new store is actively being built here! The construction crew is framing steel, laying bricks, and welding up something exciting. Stop by soon for the grand opening.',
+    position: [-17.8, 0, -30.8],
+    rotationY: 0.32,
+    colliderHalfExtents: [5.5, 3.6],
+    entryPoint: [-15.8, -24.9],
+    cameraView: {
+      position: [-7.3, 8.6, -16.2],
+      target: [-17.8, 3.4, -30.4],
+    },
+    accentColor: '#eab308',
+    secondaryColor: '#334155',
+    mapLabel: 'WIP',
+    isUnderConstruction: true,
   },
 ];
 
