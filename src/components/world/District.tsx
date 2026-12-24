@@ -22,6 +22,7 @@ import { Environment } from './Environment';
 import { Lighting } from './Lighting';
 import { Player } from './Player';
 import { Roads } from './Roads';
+import { WinterSnow } from './WinterSnow';
 
 interface DistrictProps {
   playerStateRef: React.MutableRefObject<PlayerRuntimeState>;
@@ -184,6 +185,7 @@ export function District({
               cloudsEnabled={quality.cloudsEnabled}
               motesCount={quality.motesCount}
             />
+            <WinterSnow count={quality.snowCount} />
             <DistrictProps isMobile={quality.isMobile} />
             <AmbientNPCs enabled={quality.npcsEnabled} />
 

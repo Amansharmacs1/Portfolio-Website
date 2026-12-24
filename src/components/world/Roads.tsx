@@ -50,18 +50,18 @@ const LANDSCAPED_LAWN_PATCHES: Array<{
   rotY?: number;
   color: string;
 }> = [
-  // Corner park meadow zones (subtle value variation, completely flat & walkable)
-  { pos: [-29, -28], size: [18, 16], color: '#b4cea9' },
-  { pos: [29, -28], size: [18, 16], color: '#b4cea9' },
-  { pos: [-31, 28], size: [16, 18], color: '#b7d0ac' },
-  { pos: [31, 28], size: [16, 18], color: '#b7d0ac' },
-  // Mid-district manicured lawns
-  { pos: [-11, -15.5], size: [7.5, 6.5], rotY: 0.25, color: '#c4dabb' },
-  { pos: [11, -15.5], size: [7.5, 6.5], rotY: -0.25, color: '#c4dabb' },
-  { pos: [-13.5, 0], size: [6.5, 8.5], color: '#b8d1ae' },
-  { pos: [13.5, 0], size: [6.5, 8.5], color: '#b8d1ae' },
-  { pos: [-7.5, 16.5], size: [7.2, 6.4], color: '#c5dbb9' },
-  { pos: [7.5, 16.5], size: [7.2, 6.4], color: '#c5dbb9' },
+  // Corner frosted snow-drift meadow zones (completely flat & walkable)
+  { pos: [-29, -28], size: [18, 16], color: '#eaf1f6' },
+  { pos: [29, -28], size: [18, 16], color: '#eaf1f6' },
+  { pos: [-31, 28], size: [16, 18], color: '#e6eff4' },
+  { pos: [31, 28], size: [16, 18], color: '#e6eff4' },
+  // Mid-district snow-kissed winter lawns
+  { pos: [-11, -15.5], size: [7.5, 6.5], rotY: 0.25, color: '#e3ecf1' },
+  { pos: [11, -15.5], size: [7.5, 6.5], rotY: -0.25, color: '#e3ecf1' },
+  { pos: [-13.5, 0], size: [6.5, 8.5], color: '#dfeaef' },
+  { pos: [13.5, 0], size: [6.5, 8.5], color: '#dfeaef' },
+  { pos: [-7.5, 16.5], size: [7.2, 6.4], color: '#e8f0f5' },
+  { pos: [7.5, 16.5], size: [7.2, 6.4], color: '#e8f0f5' },
 ];
 
 export function Roads({ onGroundClick, wasDragRef }: RoadsProps) {
@@ -74,7 +74,7 @@ export function Roads({ onGroundClick, wasDragRef }: RoadsProps) {
     []
   );
   const curbMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#b3bfce', roughness: 0.82 }),
+    () => new THREE.MeshStandardMaterial({ color: '#e8eef5', roughness: 0.85 }),
     []
   );
   const inlayMat = useMemo(
@@ -90,7 +90,7 @@ export function Roads({ onGroundClick, wasDragRef }: RoadsProps) {
 
   return (
     <group>
-      {/* Outer horizon green meadow */}
+      {/* Outer horizon frosted winter meadow */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, -0.05, 0]}
@@ -98,10 +98,10 @@ export function Roads({ onGroundClick, wasDragRef }: RoadsProps) {
         onClick={handlePointerClick}
       >
         <planeGeometry args={[210, 210]} />
-        <meshStandardMaterial color="#cde0c6" roughness={0.96} />
+        <meshStandardMaterial color="#dce6ec" roughness={0.96} />
       </mesh>
 
-      {/* District inner park lawn */}
+      {/* District inner snow-dusted park lawn */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, -0.02, 0]}
@@ -109,7 +109,7 @@ export function Roads({ onGroundClick, wasDragRef }: RoadsProps) {
         onClick={handlePointerClick}
       >
         <planeGeometry args={[84, 80]} />
-        <meshStandardMaterial color="#bed4b5" roughness={0.93} />
+        <meshStandardMaterial color="#d4e1e6" roughness={0.93} />
       </mesh>
 
       {/* Subtle landscaped grass variation zones */}

@@ -369,7 +369,7 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         frustumCulled={false}
       >
         <dodecahedronGeometry args={[1.25, 1]} />
-        <meshStandardMaterial color="#4f8f66" roughness={0.82} />
+        <meshStandardMaterial color="#4e796e" roughness={0.82} />
       </instancedMesh>
       <instancedMesh
         ref={oakHighRef}
@@ -378,7 +378,7 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         frustumCulled={false}
       >
         <dodecahedronGeometry args={[1.02, 1]} />
-        <meshStandardMaterial color="#67a87c" roughness={0.78} />
+        <meshStandardMaterial color="#e8f1f6" roughness={0.78} />
       </instancedMesh>
 
       {/* 2. Tall Cypress / Conifer Trees */}
@@ -399,7 +399,7 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         frustumCulled={false}
       >
         <coneGeometry args={[1.05, 2.1, 7]} />
-        <meshStandardMaterial color="#3c7a57" roughness={0.82} />
+        <meshStandardMaterial color="#376258" roughness={0.82} />
       </instancedMesh>
       <instancedMesh
         ref={cypressHighRef}
@@ -408,7 +408,7 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         frustumCulled={false}
       >
         <coneGeometry args={[0.85, 1.85, 7]} />
-        <meshStandardMaterial color="#4f916b" roughness={0.78} />
+        <meshStandardMaterial color="#e4eef4" roughness={0.76} />
       </instancedMesh>
 
       {/* 3. Blossom Accent Trees */}
@@ -429,10 +429,10 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         frustumCulled={false}
       >
         <dodecahedronGeometry args={[1.2, 1]} />
-        <meshStandardMaterial color="#f5b8a4" roughness={0.78} />
+        <meshStandardMaterial color="#eee5ec" roughness={0.78} />
       </instancedMesh>
 
-      {/* 4. Pale Birch / Olive Trees */}
+      {/* 4. Pale Birch / Frost Trees */}
       <instancedMesh
         ref={birchTrunkRef}
         args={[undefined, undefined, BIRCH_TREES.length]}
@@ -450,10 +450,10 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         frustumCulled={false}
       >
         <dodecahedronGeometry args={[1.08, 1]} />
-        <meshStandardMaterial color="#76b084" roughness={0.8} />
+        <meshStandardMaterial color="#d3e3e6" roughness={0.8} />
       </instancedMesh>
 
-      {/* Instanced Bushes & Blossoms */}
+      {/* Instanced Bushes & Frost Caps */}
       <instancedMesh
         ref={bushRef}
         args={[undefined, undefined, BUSH_LOCATIONS.length]}
@@ -462,7 +462,7 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         frustumCulled={false}
       >
         <dodecahedronGeometry args={[0.65, 1]} />
-        <meshStandardMaterial color="#5ca06f" roughness={0.85} />
+        <meshStandardMaterial color="#587d73" roughness={0.85} />
       </instancedMesh>
       <instancedMesh
         ref={flowerRef}
@@ -470,17 +470,17 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         frustumCulled={false}
       >
         <dodecahedronGeometry args={[0.35, 0]} />
-        <meshStandardMaterial color="#fbbf24" roughness={0.6} />
+        <meshStandardMaterial color="#eef5f9" roughness={0.65} />
       </instancedMesh>
 
-      {/* Instanced Low-Poly Grass Tufts */}
+      {/* Instanced Low-Poly Frost Grass Tufts */}
       <instancedMesh
         ref={grassRef}
         args={[undefined, undefined, GRASS_TUFTS.length]}
         frustumCulled={false}
       >
         <coneGeometry args={[0.32, 0.34, 5]} />
-        <meshStandardMaterial color="#83b987" roughness={0.9} />
+        <meshStandardMaterial color="#cfe0e5" roughness={0.9} />
       </instancedMesh>
 
       {/* Low Stone Flower Beds along avenues */}
@@ -492,13 +492,13 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
           </mesh>
           <mesh position={[0, 0.24, 0]}>
             <boxGeometry args={[1.38, 0.14, 0.45]} />
-            <meshStandardMaterial color="#4f8f66" roughness={0.88} />
+            <meshStandardMaterial color="#dfe9ee" roughness={0.86} />
           </mesh>
           {[-0.42, 0, 0.42].map((ox, j) => (
             <mesh key={j} position={[ox, 0.36, (j % 2 === 0 ? 1 : -1) * 0.08]}>
               <dodecahedronGeometry args={[0.13, 0]} />
               <meshStandardMaterial
-                color={j === 1 ? '#fbbf24' : idx % 2 === 0 ? '#fb7185' : '#60a5fa'}
+                color={j === 1 ? '#f8fafc' : idx % 2 === 0 ? '#bae6fd' : '#cbd5e1'}
                 roughness={0.6}
               />
             </mesh>
@@ -607,13 +607,13 @@ export function Environment({ cloudsEnabled = true, motesCount = 55 }: Environme
         </group>
       )}
 
-      {/* Subtle sunlit breeze motes */}
+      {/* Subtle frosty breeze shimmer */}
       <points ref={motesRef} geometry={moteGeometry} frustumCulled={false}>
         <pointsMaterial
-          color="#fffbeb"
+          color="#f8fafc"
           size={0.14}
           transparent
-          opacity={0.4}
+          opacity={0.45}
           sizeAttenuation
           depthWrite={false}
         />

@@ -7,21 +7,21 @@ export function Lighting({ shadowMapSize = 2048 }: LightingProps) {
 
   return (
     <>
-      {/* Soft afternoon sky and atmospheric depth */}
-      <color attach="background" args={['#dce8f5']} />
-      <fog attach="fog" args={['#dce8f5', 70, 145]} />
+      {/* Crisp winter daylight sky and atmospheric mist */}
+      <color attach="background" args={['#dbe7f4']} />
+      <fog attach="fog" args={['#dbe7f4', 65, 138]} />
 
-      {/* Warm afternoon sky-to-stone bounce */}
-      <hemisphereLight args={['#f3f8ff', '#e4d5c3', 1.0]} />
+      {/* Crisp winter sky-to-snow bounce */}
+      <hemisphereLight args={['#f5f9ff', '#d8e3ee', 1.08]} />
 
-      {/* Soft ambient fill so architectural recesses never turn muddy */}
-      <ambientLight intensity={0.34} color="#fff7ed" />
+      {/* Soft ambient fill so architectural recesses stay bright and crisp */}
+      <ambientLight intensity={0.38} color="#f8fafc" />
 
-      {/* Main sunny afternoon directional light with refined shadow normalBias */}
+      {/* Pale winter sun directional light with soft shadows */}
       <directionalLight
         position={[32, 46, 28]}
-        intensity={1.82}
-        color="#fff3dc"
+        intensity={1.74}
+        color="#fff8ec"
         castShadow
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}
@@ -35,8 +35,8 @@ export function Lighting({ shadowMapSize = 2048 }: LightingProps) {
         shadow-normalBias={0.025}
       />
 
-      {/* Cool sky rim fill from opposite angle for clean silhouette separation */}
-      <directionalLight position={[-28, 22, -24]} intensity={0.46} color="#bfdbfe" />
+      {/* Cool winter sky rim fill from opposite angle */}
+      <directionalLight position={[-28, 22, -24]} intensity={0.52} color="#cfe4ff" />
     </>
   );
 }

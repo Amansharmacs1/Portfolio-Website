@@ -312,15 +312,15 @@ export function CentralPlaza({
           </mesh>
           <mesh position={[0, 0.52, 0]} castShadow>
             <dodecahedronGeometry args={[0.36, 1]} />
-            <meshStandardMaterial color="#4f8f66" roughness={0.85} />
+            <meshStandardMaterial color="#4e7a70" roughness={0.85} />
           </mesh>
           <mesh position={[-0.28, 0.56, 0.06]}>
             <dodecahedronGeometry args={[0.16, 0]} />
-            <meshStandardMaterial color={p.color} roughness={0.6} />
+            <meshStandardMaterial color="#e8f1f6" roughness={0.65} />
           </mesh>
           <mesh position={[0.28, 0.56, -0.06]}>
             <dodecahedronGeometry args={[0.16, 0]} />
-            <meshStandardMaterial color={p.color} roughness={0.6} />
+            <meshStandardMaterial color="#f1f5f9" roughness={0.65} />
           </mesh>
         </group>
       ))}

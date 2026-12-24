@@ -7,6 +7,7 @@ export interface QualitySettings {
   shadowMapSize: number;
   cloudsEnabled: boolean;
   motesCount: number;
+  snowCount: number;
   fountainSprayCount: number;
   npcsEnabled: boolean;
   fullInteriorProps: boolean;
@@ -44,6 +45,7 @@ export function getQualitySettings(tier: QualityTier, isMobile: boolean): Qualit
       shadowMapSize: 1024,
       cloudsEnabled: false,
       motesCount: 18,
+      snowCount: 130,
       fountainSprayCount: 16,
       npcsEnabled: false,
       fullInteriorProps: false,
@@ -60,6 +62,7 @@ export function getQualitySettings(tier: QualityTier, isMobile: boolean): Qualit
       shadowMapSize: 1536,
       cloudsEnabled: true,
       motesCount: 32,
+      snowCount: 240,
       fountainSprayCount: 24,
       npcsEnabled: true,
       fullInteriorProps: true,
@@ -75,6 +78,7 @@ export function getQualitySettings(tier: QualityTier, isMobile: boolean): Qualit
     shadowMapSize: 2048,
     cloudsEnabled: true,
     motesCount: 55,
+    snowCount: 380,
     fountainSprayCount: 36,
     npcsEnabled: true,
     fullInteriorProps: true,
